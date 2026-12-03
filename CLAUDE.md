@@ -20,12 +20,13 @@ calendrier annuel, et l'exporte en PDF, ICS et JSON. Publié sur GitHub Pages.
 - Parents codés `"P"` (Papa, 1ᵉʳ parent) et `"M"` (Maman, 2ᵈ parent).
   Maman a toujours l'inverse de Papa ; les réglages sont exprimés pour Papa
   (d'où les clés `semainesPapa`, `etePapa`… qu'on ne renomme pas).
-- **Noms affichés modifiables** : ne jamais écrire « Papa » / « Maman » en
-  dur dans un texte affiché (UI, PDF, ICS, `texteRegles`) ; utiliser
-  `G.NOM.P` / `G.NOM.M` (getter, défini par `G.definirNoms(noms)`, défauts
-  `G.NOM_DEFAUT`). Dans l'éditeur, `nom(x)` = `esc(G.NOM[x])` pour le HTML.
-  Les noms sont communs aux deux plannings : `etat.noms`, enregistrés dans
-  localStorage et dans le JSON (`noms`, absent → défauts).
+- **Noms affichés modifiables, propres à chaque planning** (`p.noms`) : le
+  planning 2 peut concerner deux autres personnes. Ne jamais écrire
+  « Papa » / « Maman » en dur dans un texte affiché (UI, PDF, ICS,
+  `texteRegles`) : utiliser `p.noms.P` / `p.noms.M` du planning concerné.
+  `G.NOM` = noms par défaut seulement. Dans l'éditeur, `nom(p, x)` =
+  `esc(p.noms[x])` pour le HTML. Quand un texte couvre les deux plannings
+  (légende, comparaison, signatures PDF), joindre les noms distincts (« Papa / Léa »).
 - JS vanilla, `"use strict"`, IIFE exportant à la fois pour le navigateur
   (`window.Garde`, `window.Impression`) et node (`module.exports`). Pas de
   modules ES, pas de framework, pas de bundler : `editeur.html` doit
@@ -69,6 +70,7 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
   petitesVacancesPapa: 1,       // 1 | 2 : semaine de Papa aux petites vacances, années PAIRES
   etePapa: "1-3",               // "1-3" | "2-4" : quinzaines de Papa l'été, années PAIRES
   fusionMax: 3,                 // 0..FUSION_LIMITE(6) ; 0 = jamais de fusion
+  noms: { P: "Papa", M: "Maman" }, // noms affichés (30 car. max, vide → défaut)
   afficher: { P: true, M: true }, // colonnes affichées (calendrier + PDF), au moins une ; sans effet sur le calcul
 }
 ```
@@ -103,9 +105,9 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
 
 ### Fichier JSON exporté / localStorage
 
-- Export : `{ format: "garde-alternee/2", annee, noms: {P, M}, plannings: [p1, p2?] }`,
+- Export : `{ format: "garde-alternee/2", annee, plannings: [p1, p2?] }`,
   nom `garde_<année>.json`. Import par bouton ou glisser-déposer.
-- Clés localStorage : `garde-alternee.config.v2` (`{annee, plannings, noms, onglet}`),
+- Clés localStorage : `garde-alternee.config.v2` (`{annee, plannings, onglet}`),
   `garde-alternee.vacances.v1` et `garde-alternee.feries.v1`
   (`{date, lignes}` = cache brut des API). `garde-alternee.scenarios.v1` est
   une ancienne clé supprimée au démarrage.

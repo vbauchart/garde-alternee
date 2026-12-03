@@ -19,14 +19,16 @@ calendrier pour comparer.
 | Petites vacances | les années paires, Papa a la 1ʳᵉ ou la 2ᵉ semaine | 1ʳᵉ |
 | Été | les années paires, Papa a les quinzaines 1 et 3 ou 2 et 4 | 1 et 3 |
 | Fusion des périodes courtes | nombre de jours, de 0 (jamais) à 6 | 3 |
+| Noms des parents | texte libre (30 caractères au plus) | Papa, Maman |
 | Colonnes affichées | Papa et/ou Maman (au moins une) ; affichage seul, sans effet sur le calcul | les deux |
 
 Maman a toujours l'inverse de Papa. Les années impaires, le partage des
 vacances est inversé.
 
-Les noms « Papa » et « Maman » sont modifiables (encadré « Parents »,
-communs aux deux plannings) : ils remplacent ces mots partout (calendrier,
-PDF, agenda). Les règles restent exprimées pour le 1ᵉʳ parent (« Papa »).
+Les noms « Papa » et « Maman » sont modifiables **pour chaque planning**
+(encadré « Parents ») : le planning 2 peut concerner deux autres personnes.
+Ils remplacent ces mots partout (calendrier, PDF, agenda). Les règles
+restent exprimées pour le 1ᵉʳ parent (« Papa »).
 
 ## Définitions
 

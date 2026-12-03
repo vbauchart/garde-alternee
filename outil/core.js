@@ -16,17 +16,14 @@
   const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet",
     "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
   const ZONES = ["A", "B", "C"];
-  const NOM_DEFAUT = { P: "Papa", M: "Maman" };
-  let NOM = Object.assign({}, NOM_DEFAUT); // noms affichés des parents (codes "P" / "M"), modifiables
+  const NOM = { P: "Papa", M: "Maman" }; // noms par défaut ; chaque planning a les siens (p.noms)
 
-  /** Noms des parents nettoyés : texte d'au plus 30 caractères, nom par défaut si vide. */
+  /** Noms des parents d'un planning, nettoyés : texte d'au plus 30 caractères, nom par défaut si vide. */
   function normaliserNoms(n) {
     n = n || {};
-    const un = (x) => String(n[x] == null ? "" : n[x]).replace(/\s+/g, " ").trim().slice(0, 30) || NOM_DEFAUT[x];
+    const un = (x) => String(n[x] == null ? "" : n[x]).replace(/\s+/g, " ").trim().slice(0, 30) || NOM[x];
     return { P: un("P"), M: un("M") };
   }
-  /** Change les noms affichés des parents (tous les textes : interface, PDF, ICS). Renvoie les noms retenus. */
-  function definirNoms(n) { NOM = normaliserNoms(n); return Object.assign({}, NOM); }
   const JOUR_MS = 86400000;
   const COURT_MIN = 3; // une période chez un parent de moins de 3 jours est signalée
   const FUSION_LIMITE = 6; // valeur maximale du réglage fusionMax (jours)
@@ -40,6 +37,7 @@
     petitesVacancesPapa: 1,       // semaine de Papa aux petites vacances, années paires
     etePapa: "1-3",               // quinzaines de Papa l'été, années paires ("1-3" ou "2-4")
     fusionMax: 3,                 // période de fusionMax jours ou moins rendue à l'autre parent (0 : jamais)
+    noms: { P: "Papa", M: "Maman" }, // noms affichés des parents de ce planning (codes "P" / "M")
     afficher: { P: true, M: true }, // colonnes Papa / Maman affichées (calendrier et PDF ; sans effet sur le calcul)
   };
 
@@ -256,6 +254,7 @@
       petitesVacancesPapa: +p.petitesVacancesPapa === 2 ? 2 : 1,
       etePapa: p.etePapa === "2-4" ? "2-4" : "1-3",
       fusionMax: fusionMax(p),
+      noms: normaliserNoms(p.noms),
       afficher: afficher(p.afficher),
     };
   }
@@ -266,11 +265,11 @@
     const compte = (r) => (r.compte === "rend" ? "au parent qui rend les enfants" : "au parent qui les reçoit");
     const q = p.etePapa === "1-3" ? ["1 et 3", "2 et 4"] : ["2 et 4", "1 et 3"];
     return [
-      `Hors vacances : échange le ${p.hors.jour} à ${p.hors.heure} ; ${NOM.P} a les semaines ${p.semainesPapa}, ` +
-        `${NOM.M} les semaines ${p.semainesPapa === "paires" ? "impaires" : "paires"} (n° ISO de la semaine de l'échange).`,
-      `Vacances (zone ${p.zone}) : échange le ${p.vacances.jour} à ${p.vacances.heure} ; petites vacances : ${NOM.P} a la ` +
+      `Hors vacances : échange le ${p.hors.jour} à ${p.hors.heure} ; ${p.noms.P} a les semaines ${p.semainesPapa}, ` +
+        `${p.noms.M} les semaines ${p.semainesPapa === "paires" ? "impaires" : "paires"} (n° ISO de la semaine de l'échange).`,
+      `Vacances (zone ${p.zone}) : échange le ${p.vacances.jour} à ${p.vacances.heure} ; petites vacances : ${p.noms.P} a la ` +
         `${p.petitesVacancesPapa === 1 ? "1re" : "2e"} semaine les années paires, la ${autre(p.petitesVacancesPapa) === 1 ? "1re" : "2e"} ` +
-        `les années impaires ; été : ${NOM.P} a les quinzaines ${q[0]} les années paires, ${q[1]} les années impaires ` +
+        `les années impaires ; été : ${p.noms.P} a les quinzaines ${q[0]} les années paires, ${q[1]} les années impaires ` +
         "(année du début des vacances).",
       ...(p.fusionMax ? [`Une période de ${p.fusionMax} jour${p.fusionMax > 1 ? "s" : ""} ou moins chez un parent, entre deux périodes de l'autre, ` +
         "est rendue à l'autre parent (les deux échanges qui l'encadrent sont supprimés)."] : []),
@@ -496,7 +495,7 @@
     const fr = (x) => `${JOURS[jourSemaine(versJour(x.iso))]} ${x.iso.split("-").reverse().join("/")} ` +
       heureNorm(`${Math.floor(x.min / 60)}h${String(x.min % 60).padStart(2, "0")}`);
     const stamp = (maintenant || new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-    const nom = NOM[parent], uidBase = `${parent}-${p.nom}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const nom = p.noms[parent], uidBase = `${parent}-${p.nom}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const lignes = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//garde-alternee//planning//FR", "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH", `X-WR-CALNAME:${texte(`Garde ${nom} ${annee}`)}`, "X-WR-TIMEZONE:Europe/Paris",
@@ -520,14 +519,13 @@
   }
 
   const api = {
-    JOURS, MOIS, ZONES, NOM_DEFAUT, normaliserNoms, definirNoms, PLANNING_DEFAUT, COURT_MIN, FUSION_LIMITE,
+    JOURS, MOIS, ZONES, NOM, PLANNING_DEFAUT, COURT_MIN, FUSION_LIMITE,
     versJour, versIso, jourSemaine, semaineIso, heureNorm, feriesFrance, feriesCalcules, urlFeries, chargerFeries,
     normaliser, colonnes, texteRegles, calculer, joursVacances, periodes, icalendar,
     urlCalendrierOfficiel, lireCalendrierOfficiel, chargerVacances,
   };
-  // calendrier scolaire (chargerVacances) et noms (definirNoms) : remplaçables, donc lus à chaque accès
+  // calendrier scolaire : remplaçable par chargerVacances, donc lu à chaque accès
   Object.defineProperties(api, {
-    NOM: { get: () => NOM, enumerable: true },
     VACANCES: { get: () => VACANCES, enumerable: true },
     ANNEES: { get: () => ANNEES, enumerable: true },
     CALENDRIER_CONNU_JUSQUA: { get: () => CALENDRIER_CONNU_JUSQUA, enumerable: true },

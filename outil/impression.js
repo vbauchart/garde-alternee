@@ -34,25 +34,31 @@
     const cols = plannings.map((p) => G.colonnes(p)); // colonnes Papa / Maman affichées, comme dans l'éditeur
     const vus = new Set(cols.flat());
     const entetes = [];
-    cols.forEach((c, n) => c.forEach((x) => entetes.push(deux ? `${n + 1}·${G.NOM[x]}` : G.NOM[x])));
+    const noms = plannings.map((p) => G.normaliser(p).noms); // noms des parents, propres à chaque planning
+    cols.forEach((c, n) => c.forEach((x) => entetes.push(deux ? `${n + 1}·${noms[n][x]}` : noms[n][x])));
+    // légende : noms (distincts) des plannings où la colonne est affichée
+    const legendeNom = (x) => [...new Set(noms.filter((_, n) => cols[n].includes(x)).map((m) => m[x]))].join(" / ");
+    // une ligne de signatures par couple de parents distinct
+    const signatures = [...new Set(noms.map((m) => JSON.stringify(m)))].map((s) => JSON.parse(s))
+      .map((m) => `Signature ${m.P} :                    Date :              Signature ${m.M} :                    Date :`);
     zones.forEach((z) => entetes.push(`Zone ${z}`));
 
     const regles = [], totaux = [];
     plannings.forEach((p, n) => {
       const t = res[n].total, nom = deux ? `${n + 1}. ${p.nom} : ` : "";
       regles.push(...couper(nom + G.texteRegles(p).join(" "), 250));
-      totaux.push(`${nom || ""}Total ${annee} : ${G.NOM.P} ${t.P} jours, ${G.NOM.M} ${t.M} jours (écart ${t.ecart}).`);
+      totaux.push(`${nom || ""}Total ${annee} : ${noms[n].P} ${t.P} jours, ${noms[n].M} ${t.M} jours (écart ${t.ecart}).`);
     });
     const incomplet = res.some((r) => r.incomplet)
       ? [`Calendrier scolaire officiel connu jusqu'au ${G.CALENDRIER_CONNU_JUSQUA.split("-").reverse().join("/")} : vacances suivantes non prises en compte.`] : [];
 
     return {
       entetes,
-      legende: [...(vus.has("P") ? [[BLEU, G.NOM.P]] : []), ...(vus.has("M") ? [[ORANGE, G.NOM.M]] : []), ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
+      legende: [...(vus.has("P") ? [[BLEU, legendeNom("P")]] : []), ...(vus.has("M") ? [[ORANGE, legendeNom("M")]] : []), ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
       titres: [`Planning de garde ${annee} : 1er semestre`, `Planning de garde ${annee} : 2e semestre`],
       notes: [
         regles,
-        [...totaux, ...incomplet, `Signature ${G.NOM.P} :                    Date :              Signature ${G.NOM.M} :                    Date :`],
+        [...totaux, ...incomplet, ...signatures],
       ],
       jours: res[0].jours,
       jour(k) {

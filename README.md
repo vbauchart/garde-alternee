@@ -10,12 +10,11 @@ de l'année). Les règles sont décrites dans [`CONTRAINTES.md`](CONTRAINTES.md)
 Ouvrir `outil/editeur.html` dans un navigateur (ou la version publiée sur
 GitHub Pages).
 
-- **Parents** (dans l'onglet d'un planning) : les noms affichés à la place de
-  « Papa » et « Maman », communs aux deux plannings (calendrier, PDF, agenda,
-  JSON).
-- **Planning 1** : les règles du planning, et les colonnes (Papa, Maman ou
+- **Planning 1** : les noms des parents (à la place de « Papa » et
+  « Maman »), les règles du planning, et les colonnes (Papa, Maman ou
   les deux) affichées pour ce planning dans le calendrier et le PDF.
-- **Planning 2** (facultatif) : une variante, réglée de la même façon et
+- **Planning 2** (facultatif) : une variante ou le planning de deux autres
+  personnes (avec leurs propres noms), réglé de la même façon et
   affichée à côté du planning 1 dans le calendrier (jours différents marqués
   « • », totaux comparés).
 - **Calendrier** : l'année choisie, jour par jour, avec les échanges, les
