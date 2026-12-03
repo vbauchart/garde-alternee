@@ -10,7 +10,8 @@ de l'année). Les règles sont décrites dans [`CONTRAINTES.md`](CONTRAINTES.md)
 Ouvrir `outil/editeur.html` dans un navigateur (ou la version publiée sur
 GitHub Pages).
 
-- **Planning 1** : les règles du planning.
+- **Planning 1** : les règles du planning, et les colonnes (Papa, Maman ou
+  les deux) affichées pour ce planning dans le calendrier et le PDF.
 - **Planning 2** (facultatif) : une variante, réglée de la même façon et
   affichée à côté du planning 1 dans le calendrier (jours différents marqués
   « • », totaux comparés).

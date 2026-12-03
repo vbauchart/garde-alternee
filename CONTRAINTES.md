@@ -19,6 +19,7 @@ calendrier pour comparer.
 | Petites vacances | les années paires, Papa a la 1ʳᵉ ou la 2ᵉ semaine | 1ʳᵉ |
 | Été | les années paires, Papa a les quinzaines 1 et 3 ou 2 et 4 | 1 et 3 |
 | Fusion des périodes courtes | nombre de jours, de 0 (jamais) à 6 | 3 |
+| Colonnes affichées | Papa et/ou Maman (au moins une) ; affichage seul, sans effet sur le calcul | les deux |
 
 Maman a toujours l'inverse de Papa. Les années impaires, le partage des
 vacances est inversé.

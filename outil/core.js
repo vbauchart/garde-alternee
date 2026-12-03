@@ -30,6 +30,7 @@
     petitesVacancesPapa: 1,       // semaine de Papa aux petites vacances, années paires
     etePapa: "1-3",               // quinzaines de Papa l'été, années paires ("1-3" ou "2-4")
     fusionMax: 3,                 // période de fusionMax jours ou moins rendue à l'autre parent (0 : jamais)
+    afficher: { P: true, M: true }, // colonnes Papa / Maman affichées (calendrier et PDF ; sans effet sur le calcul)
   };
 
   // ---------- Dates : un jour = nombre de jours depuis le 1970-01-01 (UTC) ----------
@@ -214,6 +215,16 @@
     return PLANNING_DEFAUT.fusionMax;
   }
 
+  /** Colonnes affichées : au moins une (les deux si aucune). Anciennes configurations : les deux. */
+  function afficher(a) {
+    a = a || {};
+    const oui = (v) => v !== false && v !== "false";
+    const P = oui(a.P), M = oui(a.M);
+    return P || M ? { P, M } : { P: true, M: true };
+  }
+  /** Parents dont la colonne est affichée, dans l'ordre Papa, Maman : ["P", "M"], ["P"] ou ["M"]. */
+  const colonnes = (p) => { const a = afficher(p && p.afficher); return ["P", "M"].filter((x) => a[x]); };
+
   function normaliser(p) {
     p = p || {};
     const d = PLANNING_DEFAUT;
@@ -235,6 +246,7 @@
       petitesVacancesPapa: +p.petitesVacancesPapa === 2 ? 2 : 1,
       etePapa: p.etePapa === "2-4" ? "2-4" : "1-3",
       fusionMax: fusionMax(p),
+      afficher: afficher(p.afficher),
     };
   }
 
@@ -500,7 +512,7 @@
   const api = {
     JOURS, MOIS, ZONES, NOM, PLANNING_DEFAUT, COURT_MIN, FUSION_LIMITE,
     versJour, versIso, jourSemaine, semaineIso, heureNorm, feriesFrance, feriesCalcules, urlFeries, chargerFeries,
-    normaliser, texteRegles, calculer, joursVacances, periodes, icalendar,
+    normaliser, colonnes, texteRegles, calculer, joursVacances, periodes, icalendar,
     urlCalendrierOfficiel, lireCalendrierOfficiel, chargerVacances,
   };
   // calendrier scolaire : remplaçable par chargerVacances, donc lu à chaque accès

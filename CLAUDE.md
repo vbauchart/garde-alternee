@@ -1,0 +1,218 @@
+# CLAUDE.md — mémoire du projet « garde-alternee »
+
+Guide de maintenance pour les agents (Claude, etc.). À lire avant toute
+modification. Les règles métier font foi dans `CONTRAINTES.md` ; l'usage dans
+`README.md`. **Toute évolution des règles doit mettre à jour les trois :
+`core.js`, `CONTRAINTES.md` et, si visible pour l'utilisateur, `README.md`.**
+
+## Le projet en une phrase
+
+Éditeur web statique (HTML + JS vanilla, aucun build, aucune dépendance npm)
+qui **calcule** un planning de garde alternée Papa / Maman à partir de règles
+strictes (pas d'édition jour par jour, pas d'optimisation), l'affiche en
+calendrier annuel, et l'exporte en PDF, ICS et JSON. Publié sur GitHub Pages.
+
+## Conventions
+
+- **Tout en français** : code (noms de variables/fonctions), commentaires,
+  interface, messages de commit, docs. Garder ce style (`calculer`,
+  `normaliser`, `parent`, `jours`, `echange`…).
+- Parents codés `"P"` (Papa) et `"M"` (Maman) ; `NOM = { P: "Papa", M: "Maman" }`.
+  Maman a toujours l'inverse de Papa ; les réglages sont exprimés pour Papa.
+- JS vanilla, `"use strict"`, IIFE exportant à la fois pour le navigateur
+  (`window.Garde`, `window.Impression`) et node (`module.exports`). Pas de
+  modules ES, pas de framework, pas de bundler : `editeur.html` doit
+  fonctionner ouvert en `file://`.
+- Style compact (fonctions fléchées, lignes longues ~120-130 car.), JSDoc
+  courts en français.
+- Typographie française dans les textes UI : espace avant `:` `;` `?` `!`,
+  guillemets « », `1ʳᵉ`/`1re`, apostrophes droites dans le code.
+- Git : branche `devops/<sujet>` → PR vers `master` (pas de commit direct sur
+  master). Messages de commit courts, en français, en minuscules
+  (ex. « export ICS », « ajout alerte si semaine courte »).
+- Les PDF à la racine sont des exports personnels, ignorés (`*.pdf` dans
+  `.gitignore`) : ne pas les versionner ni les modifier.
+- Aucune donnée personnelle ni dépôt privé (l'ancien `garde-alternee-data` a
+  été retiré) : le dépôt est public via Pages.
+
+## Arborescence
+
+| Fichier | Rôle |
+|---|---|
+| `outil/core.js` | Moteur pur (sans DOM) : dates, vacances, fériés, normalisation de config, `calculer`, ICS. API `window.Garde`. |
+| `outil/editeur.html` | Interface complète (CSS + JS inline) : état, localStorage, rendu, onglets, import/export, téléchargement data.gouv. |
+| `outil/impression.js` | Mise en page PDF en liste d'opérations abstraites (repère 0..1), puis rendu jsPDF. API `window.Impression`. |
+| `outil/jspdf.umd.min.js` | jsPDF vendored (ne pas modifier). |
+| `CONTRAINTES.md` | Spécification des règles (source de vérité métier). |
+| `.github/workflows/pages.yml` | Déploiement Pages sur push `master` touchant `outil/**` : copie les 4 fichiers dans `_site/` (`editeur.html` → `index.html` aussi). Ajouter tout nouveau fichier de `outil/` à la liste `cp`. |
+
+Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js`.
+
+## Modèle de données
+
+### Configuration d'un planning (`PLANNING_DEFAUT`, passée par `normaliser`)
+
+```js
+{
+  nom: "Planning 1",
+  zone: "C",                                            // "A" | "B" | "C"
+  hors:     { jour: "mercredi", heure: "18h", compte: "rend" }, // échange hors vacances
+  vacances: { jour: "samedi",   heure: "18h", compte: "rend" }, // échange en vacances
+  semainesPapa: "paires",       // "paires" | "impaires" (n° ISO de la semaine de l'échange qui ouvre la semaine)
+  petitesVacancesPapa: 1,       // 1 | 2 : semaine de Papa aux petites vacances, années PAIRES
+  etePapa: "1-3",               // "1-3" | "2-4" : quinzaines de Papa l'été, années PAIRES
+  fusionMax: 3,                 // 0..FUSION_LIMITE(6) ; 0 = jamais de fusion
+  afficher: { P: true, M: true }, // colonnes affichées (calendrier + PDF), au moins une ; sans effet sur le calcul
+}
+```
+
+- `jour` ∈ `JOURS` (minuscules, lundi…dimanche) ; `heure` normalisée
+  `"18h"`, `"18h30"` (`heureNorm`, accepte `9:15`, `18`…) ; `compte` ∈
+  `"rend" | "recoit"` (sans cédille).
+- `normaliser` doit rester **tolérante** : toute config (import JSON,
+  localStorage ancien) est complétée/corrigée, jamais rejetée. Compat :
+  ancienne case `fusionCourtes` (true → 3, false → 0) ; `afficher` absent →
+  les deux colonnes, les deux à `false` → les deux à `true`.
+- `G.colonnes(p)` → `["P","M"]`, `["P"]` ou `["M"]` : seule source pour
+  savoir quelles colonnes dessiner (éditeur **et** PDF, qui doivent rester
+  homogènes). Dans le formulaire, la dernière case cochée est désactivée.
+- Ajouter un réglage = l'ajouter à `PLANNING_DEFAUT`, `normaliser`,
+  `texteRegles`, au formulaire `rendrePlanning` (attribut `data-champ`,
+  `a.b` pour les sous-objets), à `CONTRAINTES.md` (tableau des réglages).
+
+### Résultat de `calculer(p, annee)`
+
+```
+{ annee,
+  jours: [{ iso, js (0=lundi), quantieme, mois (0..11), parent "P"|"M",
+            echange: null | { rend, recoit, heure, compte },
+            ferie: nom|null, court: bool, fusionne: bool }],   // 365/366 entrées
+  total: { P, M, ecart, mois: [{P, M}×12] },
+  blocs: [{ vacances: "Noël 2026", numero, ete, debut, fin (minutes), parent, du, au: {iso, js, heure} }],
+  courtes: [{ parent, du, au, jours }],     // périodes < COURT_MIN (3) jours → alerte bandeau rouge
+  fusions: [{ parent, au_profit, du, au, jours }],
+  incomplet: bool }                          // fin d'année au-delà du calendrier scolaire connu
+```
+
+### Fichier JSON exporté / localStorage
+
+- Export : `{ format: "garde-alternee/2", annee, plannings: [p1, p2?] }`,
+  nom `garde_<année>.json`. Import par bouton ou glisser-déposer.
+- Clés localStorage : `garde-alternee.config.v2` (`{annee, plannings, onglet}`),
+  `garde-alternee.vacances.v1` et `garde-alternee.feries.v1`
+  (`{date, lignes}` = cache brut des API). `garde-alternee.scenarios.v1` est
+  une ancienne clé supprimée au démarrage.
+- Au plus 2 plannings (`plannings.slice(0, 2)`). Onglets : `"calendrier"`,
+  `"0"` (planning 1), `"1"` (planning 2).
+
+## Algorithme (`calculer`, core.js) — points clés
+
+1. Temps en **jours depuis 1970-01-01 UTC** (`versJour`/`versIso`) et en
+   **minutes** (`jour*1440 + minutes(heure)`) pour les instants. Jamais
+   d'objets `Date` locaux (fuseau) dans le calcul.
+2. Marge de **±70 jours** autour de l'année (vacances / semaines à cheval).
+3. Fériés des années N-1, N, N+1 ; un échange un jour férié est **reporté au
+   lendemain** (boucle tant que férié), même heure.
+4. **Blocs de vacances** (zone choisie) : départ au premier jour d'échange
+   vacances ≥ début officiel ; blocs de 7 j (petites, max 2) ou 14 j (été,
+   max 4) tant que `s + longueur <= au + 1` (fin au plus tard le jour de
+   reprise). Parité = année de **début** des vacances. Papa si
+   `papaAnneePaire === anneePaire`.
+5. **Semaines hors vacances** : chaque jour d'échange hors vacances ouvre une
+   semaine ; parité via `semaineIso` (années à 53 semaines → deux semaines
+   impaires d'affilée, voulu).
+6. `parentA(t)` : bloc de vacances contenant t, sinon dernière semaine ouverte.
+7. **Transitions** = instants candidats (échanges hors vacances + bornes de
+   blocs) où le parent change. Jour d'échange compté selon `compte` de la
+   règle qui a produit la transition. Aller-retour dans la même journée →
+   pas d'échange affiché.
+8. **Fusion** : tant qu'il existe une suite de ≤ `fusionMax` jours comptés
+   chez un parent (hors première/dernière suite tronquées de la marge), la
+   plus courte (puis la plus tôt) est rendue à l'autre parent en supprimant
+   les deux transitions qui encadrent la période qui la recouvre le plus ;
+   on recalcule. Ne compense pas l'écart.
+9. **Courtes** : après fusion, suites < `COURT_MIN` (3) jours → `court: true`.
+
+Référence de non-régression (réglages par défaut, 2027, données intégrées) :
+`total.P = 167`, `total.M = 198`, 3 fusions ; exemples chiffrés dans
+`CONTRAINTES.md` (hiver 2027 zone C, été 2027 fusionné, férié 25/12/2027).
+
+## Données externes (data.gouv.fr)
+
+- **Vacances** : API Opendatasoft `data.education.gouv.fr`, dataset
+  `fr-en-calendrier-scolaire` (`urlCalendrierOfficiel`). Parsing
+  `lireCalendrierOfficiel` : dates UTC +12 h pour tomber sur le jour de
+  Paris ; `end_date` = jour de reprise (donc `au = fin - 1`) ; on ignore
+  `population` « enseignants » et les « pont » ; un été sans fin → 31 août.
+  `annees` = années ≥ année en cours couvertes avec 70 j de marge.
+- **Fériés** : `https://calendrier.api.gouv.fr/jours-feries/metropole.json`
+  (`{ "AAAA-MM-JJ": "nom" }`) ; au-delà des années publiées → `feriesCalcules`
+  (Pâques, Meeus).
+- **Secours hors ligne** : `VACANCES` intégré dans `core.js` (Noël 2026 →
+  été 2028, `CALENDRIER_CONNU_JUSQUA = "2028-08-31"`). Le mettre à jour quand
+  un nouveau calendrier officiel paraît est optionnel mais souhaitable.
+- Séquence dans l'éditeur : cache localStorage d'abord (`donneesEnCache`),
+  puis téléchargement (timeout 15 s), re-rendu ; état affiché à côté du
+  sélecteur d'année (`texteSource`).
+- `VACANCES`, `ANNEES`, `CALENDRIER_CONNU_JUSQUA`, `SOURCE_*` sont mutables :
+  exposés par **getters** sur l'API ; toujours les lire via `G.xxx`, jamais
+  les copier.
+
+## Interface (editeur.html)
+
+- État global `etat = { annee, plannings, onglet }` ; tout passe par
+  `rendre()` puis `sauver()`. Rendu par chaînes HTML (`innerHTML`) : **toujours
+  échapper** le texte utilisateur avec `esc()`.
+- Thème clair/sombre via variables CSS (`--papa`, `--maman`, `--vacRef`,
+  `--vacInd`, `--ferie`, `--court`…) : toute nouvelle couleur doit avoir sa
+  variante sombre.
+- Calendrier : 12 mois, colonnes Papa/Maman par planning (selon
+  `G.colonnes`), puis 3 petites
+  colonnes A/B/C (zone de référence jaune, autres violettes, fériés rouges).
+  Cellule d'échange : « fin 18h » / « dès 18h », en gras chez le parent
+  compté. Rouge = période courte, hachuré = fusionné, « • » = différent entre
+  plannings 1 et 2.
+- Exports : PDF (`Impression.documentPDF` → `versJsPDF`, fichier
+  `garde_<année>.pdf`), ICS (dialogue planning/parent/année →
+  `garde_<parent>_<année>.ics`), JSON.
+
+## PDF (impression.js)
+
+- 2 pages A4 paysage, 6 mois par page ; opérations `{t:"rect"|"text", x, y, w, h, …}`
+  en coordonnées 0..1 (origine bas-gauche) → testable sans jsPDF.
+- Police Helvetica standard = **WinAnsi uniquement** : passer tout texte par
+  `texteWinAnsi` (et ajouter à `REMPLACEMENTS` tout nouveau symbole Unicode).
+
+## ICS (core.js)
+
+- `periodes(p, annee, parent)` : périodes d'un échange au suivant, coupées
+  au 1er janvier. `icalendar` : RFC 5545, CRLF, lignes pliées à 75 octets,
+  `VTIMEZONE` Europe/Paris intégré, `TZID=Europe/Paris`, UID stable
+  `<parent>-<nom>-<dtstart>@garde-alternee`, `TRANSP:TRANSPARENT`.
+
+## Tests / vérification
+
+Pas de suite de tests ni de package.json : vérifier avec node.
+
+```bash
+node -e 'const G=require("./outil/core.js"); const r=G.calculer({},2027); console.log(r.total, r.fusions)'
+node -e 'const G=require("./outil/core.js"); process.stdout.write(G.icalendar({},2027,"P"))' | head
+node -e 'const I=require("./outil/impression.js"); console.log(I.documentPDF([{}],2027).pages[0].length)'
+```
+
+- Après une modification du calcul, comparer `total` et quelques jours
+  d'exemple de `CONTRAINTES.md` avant/après (sur `master` vs branche).
+- Pour l'interface : ouvrir `outil/editeur.html` dans un navigateur
+  (fonctionne hors ligne avec les données intégrées) ; vérifier thème
+  sombre, planning 2, PDF, ICS.
+- Node ≥ 18 requis (`TextEncoder`, `URLSearchParams` globaux).
+
+## Pièges connus
+
+- Ne pas introduire de `new Date(y, m, d)` (heure locale) : rester en UTC /
+  entiers de jours.
+- `jourSemaine` : 0 = lundi (et non dimanche comme `getDay`).
+- La parité des vacances dépend de l'année de **début** des vacances, pas de
+  l'année affichée (Noël 2026-2027 → paire).
+- Le planning 2 est une variante complète (mêmes réglages), pas un delta.
+- `core.js` doit rester sans DOM (utilisé par node et par `impression.js`).

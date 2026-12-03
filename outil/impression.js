@@ -31,8 +31,10 @@
     const deux = plannings.length > 1;
     const zones = [...new Set(plannings.map((p) => G.normaliser(p).zone))];
     const vac = zones.map((z) => G.joursVacances(z, annee));
+    const cols = plannings.map((p) => G.colonnes(p)); // colonnes Papa / Maman affichées, comme dans l'éditeur
+    const vus = new Set(cols.flat());
     const entetes = [];
-    plannings.forEach((_, n) => entetes.push(deux ? `${n + 1}·Papa` : "Papa", deux ? `${n + 1}·Maman` : "Maman"));
+    cols.forEach((c, n) => c.forEach((x) => entetes.push(deux ? `${n + 1}·${G.NOM[x]}` : G.NOM[x])));
     zones.forEach((z) => entetes.push(`Zone ${z}`));
 
     const regles = [], totaux = [];
@@ -46,7 +48,7 @@
 
     return {
       entetes,
-      legende: [[BLEU, "Papa"], [ORANGE, "Maman"], ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
+      legende: [...(vus.has("P") ? [[BLEU, "Papa"]] : []), ...(vus.has("M") ? [[ORANGE, "Maman"]] : []), ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
       titres: [`Planning de garde ${annee} : 1er semestre`, `Planning de garde ${annee} : 2e semestre`],
       notes: [
         regles,
@@ -55,13 +57,12 @@
       jours: res[0].jours,
       jour(k) {
         const cellules = [];
-        for (const r of res) {
+        const COULEUR = { P: BLEU, M: ORANGE };
+        res.forEach((r, n) => {
           const d = r.jours[k], e = d.echange;
-          if (e) {
-            const lab = { [e.rend]: `fin ${e.heure}`, [e.recoit]: `dès ${e.heure}` };
-            cellules.push([BLEU, lab.P], [ORANGE, lab.M]);
-          } else cellules.push(d.parent === "P" ? [BLEU, null] : [null, null], d.parent === "M" ? [ORANGE, null] : [null, null]);
-        }
+          const lab = e ? { [e.rend]: `fin ${e.heure}`, [e.recoit]: `dès ${e.heure}` } : {};
+          for (const x of cols[n]) cellules.push(e || d.parent === x ? [COULEUR[x], lab[x] || null] : [null, null]);
+        });
         const d = res[0].jours[k];
         vac.forEach((v) => cellules.push(d.ferie ? [ROUGE, null] : v.has(d.iso) ? [JAUNE, null] : [null, null]));
         return cellules;

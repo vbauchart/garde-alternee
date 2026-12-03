@@ -330,10 +330,12 @@ function rendreBandeau(res) {
 
 function rendreCalendrier(res) {
   const deux = res.length > 1;
+  const cols = etat.plannings.map((p) => G.colonnes(p)); // colonnes Papa / Maman affichées, par planning
+  const vus = new Set(cols.flat());
   const refs = new Set(etat.plannings.map((p) => p.zone));
   const vac = Object.fromEntries(G.ZONES.map((z) => [z, G.joursVacances(z, etat.annee)]));
-  $("#legende").innerHTML = `<span><i style="background:var(--papa)"></i>Papa</span>
-    <span><i style="background:var(--maman)"></i>Maman</span>
+  $("#legende").innerHTML = `${vus.has("P") ? `<span><i style="background:var(--papa)"></i>Papa</span>` : ""}
+    ${vus.has("M") ? `<span><i style="background:var(--maman)"></i>Maman</span>` : ""}
     <span><b>fin 18h</b> / <b>dès 18h</b> en gras : parent à qui le jour d'échange est compté</span>
     <span><i style="background:var(--vacRef)"></i>Vacances zone ${[...refs].join(" / ")}</span>
     <span><i style="background:var(--vacInd)"></i>Autres zones (indicatif)</span>
@@ -345,25 +347,27 @@ function rendreCalendrier(res) {
 
   const cellules = (d) => {
     const e = d.echange, court = (x) => (d.court && d.parent === x ? " court" : d.fusionne && d.parent === x ? " fusion" : "");
-    if (!e) return [d.parent === "P" ? ["p" + court("P"), ""] : ["", ""], d.parent === "M" ? ["m" + court("M"), ""] : ["", ""]];
-    const txt = { [e.rend]: `fin ${e.heure}`, [e.recoit]: `dès ${e.heure}` };
-    return [["p" + (d.parent === "P" ? " compte" : "") + court("P"), txt.P], ["m" + (d.parent === "M" ? " compte" : "") + court("M"), txt.M]];
+    const txt = e ? { [e.rend]: `fin ${e.heure}`, [e.recoit]: `dès ${e.heure}` } : {};
+    const cellule = (x) => (e ? [x.toLowerCase() + (d.parent === x ? " compte" : "") + court(x), txt[x]]
+      : d.parent === x ? [x.toLowerCase() + court(x), ""] : ["", ""]);
+    return { P: cellule("P"), M: cellule("M") };
   };
   let html = "";
   for (let mo = 0; mo < 12; mo++) {
     html += `<div class="mois"><h3>${G.MOIS[mo]}</h3><table><colgroup><col style="width:50px">
-      ${res.map(() => "<col><col>").join("")}${G.ZONES.map(() => `<col style="width:13px">`).join("")}</colgroup>`;
-    if (deux) html += `<tr><th></th>${etat.plannings.map((p, k) => `<th colspan="2" class="groupe" title="${esc(p.nom)}">${k + 1}. ${esc(p.nom)}</th>`).join("")}<th colspan="3"></th></tr>`;
-    html += `<tr><th></th>${res.map(() => `<th class="groupe">Papa</th><th>Maman</th>`).join("")}
+      ${cols.map((c) => "<col>".repeat(c.length)).join("")}${G.ZONES.map(() => `<col style="width:13px">`).join("")}</colgroup>`;
+    if (deux) html += `<tr><th></th>${etat.plannings.map((p, k) => `<th colspan="${cols[k].length}" class="groupe" title="${esc(p.nom)}">${k + 1}. ${esc(p.nom)}</th>`).join("")}<th colspan="3"></th></tr>`;
+    html += `<tr><th></th>${cols.map((c) => c.map((x, i) => `<th${i === 0 ? ` class="groupe"` : ""}>${G.NOM[x]}</th>`).join("")).join("")}
       ${G.ZONES.map((z) => `<th class="z${refs.has(z) ? " ref" : ""}" title="Vacances zone ${z}${refs.has(z) ? "" : " (indicatif)"}">${z}</th>`).join("")}</tr>`;
     res[0].jours.forEach((d, k) => {
       if (d.mois !== mo) return;
       const diff = deux && d.parent !== res[1].jours[k].parent;
       html += `<tr class="${d.js >= 5 ? "we" : ""}"><td class="j${d.ferie ? " ferie" : ""}"${d.ferie ? ` title="${esc(d.ferie)}"` : ""}>
         <span class="${diff ? "diff" : ""}">${LMMJVSD[d.js]} ${d.quantieme}</span></td>`;
-      for (const r of res) {
-        cellules(r.jours[k]).forEach(([cls, txt], c) => { html += `<td class="${cls}${c === 0 ? " debut" : ""}">${txt}</td>`; });
-      }
+      res.forEach((r, n) => {
+        const cel = cellules(r.jours[k]);
+        cols[n].forEach((x, c) => { const [cls, txt] = cel[x]; html += `<td class="${cls}${c === 0 ? " debut" : ""}">${txt}</td>`; });
+      });
       for (const z of G.ZONES) {
         const nom = vac[z].get(d.iso);
         const titre = [d.ferie, nom && `${nom} zone ${z}`].filter(Boolean).join(" · ");
@@ -410,6 +414,9 @@ function rendrePlanning(k, r) {
         <label class="champ">Nom <input type="text" data-champ="nom" value="${esc(p.nom)}"></label>
         <label class="champ">Zone de vacances <select data-champ="zone">${G.ZONES.map((z) => opt(z, `Zone ${z}`, p.zone)).join("")}</select></label>
         <p class="aide">Les vacances de cette zone déclenchent l'échange des vacances. Les autres zones sont affichées à titre indicatif.</p>
+        <label class="champ">Colonne Papa <input type="checkbox" data-champ="afficher.P"${p.afficher.P ? " checked" : ""}${p.afficher.P && !p.afficher.M ? " disabled" : ""}></label>
+        <label class="champ">Colonne Maman <input type="checkbox" data-champ="afficher.M"${p.afficher.M ? " checked" : ""}${p.afficher.M && !p.afficher.P ? " disabled" : ""}></label>
+        <p class="aide">Colonnes affichées dans le calendrier et le PDF (au moins une). Le calcul et les totaux ne changent pas.</p>
       </fieldset>
       <fieldset><legend>Hors vacances</legend>
         ${champsEchange("hors", p.hors)}
@@ -462,7 +469,8 @@ $("#onglet-planning").addEventListener("change", (ev) => {
   const t = ev.target, champ = t.dataset.champ; if (!champ) return;
   const k = +etat.onglet, p = JSON.parse(JSON.stringify(etat.plannings[k]));
   const [a, b] = champ.split(".");
-  if (b) p[a][b] = t.value; else p[a] = t.value;
+  const v = t.type === "checkbox" ? t.checked : t.value;
+  if (b) p[a][b] = v; else p[a] = v;
   etat.plannings[k] = G.normaliser(p);
   rendre(); sauver();
 });
