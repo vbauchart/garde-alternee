@@ -141,7 +141,7 @@
     <p class="aide">Un événement « Enfants chez … » par période de garde, d'un échange au suivant (heure de Paris).
       À ouvrir sur le téléphone, ou à importer dans Google Agenda (Paramètres › Importer et exporter).</p>
     <label class="champ">Planning <select id="icsPlanning"></select></label>
-    <label class="champ">Parent <select id="icsParent"><option value="P">Papa</option><option value="M">Maman</option></select></label>
+    <label class="champ">Parent <select id="icsParent"></select></label>
     <label class="champ">Année <select id="icsAnnee"></select></label>
     <p class="aide" id="icsInfo"></p>
     <div class="actions"><button value="annuler">Annuler</button><button value="ok" class="primaire">Télécharger le .ics</button></div>
@@ -159,6 +159,7 @@ const FORMAT = "garde-alternee/2";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LMMJVSD = "LMMJVSD";
+const nom = (x) => esc(G.NOM[x]); // nom du parent "P" / "M", échappé pour le HTML
 
 // ---------------- Données data.gouv.fr (vacances scolaires, jours fériés) ----------------
 // Le dernier téléchargement est gardé dans le navigateur et utilisé dès
@@ -221,17 +222,19 @@ function texteSource() {
 donneesEnCache();
 
 // plannings[0] : planning 1 ; plannings[1] : planning 2 (facultatif, variante comparée)
-const etat = { annee: anneeParDefaut(), plannings: [G.normaliser(G.PLANNING_DEFAUT)], onglet: "calendrier" };
+// noms : noms des parents, communs aux deux plannings (G.definirNoms)
+const etat = { annee: anneeParDefaut(), plannings: [G.normaliser(G.PLANNING_DEFAUT)], noms: G.definirNoms(), onglet: "calendrier" };
 
 // ---------------- Stockage ----------------
 
 function sauver() {
-  try { localStorage.setItem(CLE, JSON.stringify({ annee: etat.annee, plannings: etat.plannings, onglet: etat.onglet })); }
+  try { localStorage.setItem(CLE, JSON.stringify({ annee: etat.annee, plannings: etat.plannings, noms: etat.noms, onglet: etat.onglet })); }
   catch (e) { /* stockage indisponible : on continue sans */ }
 }
 function charger(o) {
   if (!o || !Array.isArray(o.plannings) || !o.plannings.length) throw new Error("ce n'est pas une configuration de planning");
   etat.plannings = o.plannings.slice(0, 2).map((p, k) => G.normaliser(Object.assign({ nom: `Planning ${k + 1}` }, p)));
+  etat.noms = G.definirNoms(o.noms); // absent (anciens fichiers) : Papa / Maman
   if (G.ANNEES.includes(+o.annee)) etat.annee = +o.annee;
 }
 function restaurer() {
@@ -281,10 +284,10 @@ function carteTotaux(p, r, titre) {
   const t = r.total;
   return `<div class="carte">
     <h2>${esc(titre)}</h2>
-    <div class="totaux"><div class="total p">Papa<b>${t.P}</b></div><div class="total m">Maman<b>${t.M}</b></div></div>
+    <div class="totaux"><div class="total p">${nom("P")}<b>${t.P}</b></div><div class="total m">${nom("M")}<b>${t.M}</b></div></div>
     <div class="barre"><span style="width:${100 * t.P / (t.P + t.M)}%"></span><span style="flex:1"></span></div>
     <div class="ligne"><span>Écart</span><span class="${t.ecart <= 1 ? "bon" : "mauvais"}">${t.ecart} jour${t.ecart > 1 ? "s" : ""}</span></div>
-    <table class="mois-recap"><tr><td></td><td><b>Papa</b></td><td><b>Maman</b></td></tr>
+    <table class="mois-recap"><tr><td></td><td><b>${nom("P")}</b></td><td><b>${nom("M")}</b></td></tr>
       ${t.mois.map((x, i) => `<tr><td>${G.MOIS[i]}</td><td>${x.P}</td><td>${x.M}</td></tr>`).join("")}</table>
   </div>`;
 }
@@ -300,13 +303,13 @@ function rendreResume(res) {
     const n = res[0].jours.filter((d, k) => d.parent !== res[1].jours[k].parent).length;
     html += `<div class="carte"><h2>Comparaison</h2>
       <div class="ligne" style="margin-top:0"><span>Jours chez un parent différent</span><b>${n}</b></div>
-      <div class="ligne"><span>Papa : planning 2 − planning 1</span><b>${res[1].total.P - res[0].total.P > 0 ? "+" : ""}${res[1].total.P - res[0].total.P}</b></div></div>`;
+      <div class="ligne"><span>${nom("P")} : planning 2 − planning 1</span><b>${res[1].total.P - res[0].total.P > 0 ? "+" : ""}${res[1].total.P - res[0].total.P}</b></div></div>`;
   }
   etat.plannings.forEach((p, k) => { html += carteTotaux(p, res[k], `${p.nom} · ${etat.annee}`); });
   const fusions = res.flatMap((r, k) => r.fusions.map((f) => {
     const d = (iso) => fmtDate({ iso, js: G.jourSemaine(G.versJour(iso)) });
     return `<li>${res.length > 1 ? `${esc(etat.plannings[k].nom)} : ` : ""}${f.du === f.au ? `le ${d(f.du)}` : `du ${d(f.du)} au ${d(f.au)}`}
-      (${f.jours} j) : ${G.NOM[f.parent]} → ${G.NOM[f.au_profit]}</li>`;
+      (${f.jours} j) : ${nom(f.parent)} → ${nom(f.au_profit)}</li>`;
   }));
   if (fusions.length) {
     html += `<div class="carte"><h2>Périodes fusionnées</h2><p class="aide" style="margin:0">Périodes courtes
@@ -320,7 +323,7 @@ function rendreBandeau(res) {
   const lignes = res.flatMap((r, k) => r.courtes.map((c) => {
     const d = (iso) => fmtDate({ iso, js: G.jourSemaine(G.versJour(iso)) });
     const periode = c.du === c.au ? `le ${d(c.du)}` : `du ${d(c.du)} au ${d(c.au)}`;
-    return `<li>${res.length > 1 ? `${esc(etat.plannings[k].nom)} : ` : ""}${G.NOM[c.parent]} ${periode}
+    return `<li>${res.length > 1 ? `${esc(etat.plannings[k].nom)} : ` : ""}${nom(c.parent)} ${periode}
       (${c.jours} jour${c.jours > 1 ? "s" : ""})</li>`;
   }));
   el.classList.toggle("cache", !lignes.length);
@@ -330,10 +333,12 @@ function rendreBandeau(res) {
 
 function rendreCalendrier(res) {
   const deux = res.length > 1;
+  const cols = etat.plannings.map((p) => G.colonnes(p)); // colonnes Papa / Maman affichées, par planning
+  const vus = new Set(cols.flat());
   const refs = new Set(etat.plannings.map((p) => p.zone));
   const vac = Object.fromEntries(G.ZONES.map((z) => [z, G.joursVacances(z, etat.annee)]));
-  $("#legende").innerHTML = `<span><i style="background:var(--papa)"></i>Papa</span>
-    <span><i style="background:var(--maman)"></i>Maman</span>
+  $("#legende").innerHTML = `${vus.has("P") ? `<span><i style="background:var(--papa)"></i>${nom("P")}</span>` : ""}
+    ${vus.has("M") ? `<span><i style="background:var(--maman)"></i>${nom("M")}</span>` : ""}
     <span><b>fin 18h</b> / <b>dès 18h</b> en gras : parent à qui le jour d'échange est compté</span>
     <span><i style="background:var(--vacRef)"></i>Vacances zone ${[...refs].join(" / ")}</span>
     <span><i style="background:var(--vacInd)"></i>Autres zones (indicatif)</span>
@@ -345,25 +350,27 @@ function rendreCalendrier(res) {
 
   const cellules = (d) => {
     const e = d.echange, court = (x) => (d.court && d.parent === x ? " court" : d.fusionne && d.parent === x ? " fusion" : "");
-    if (!e) return [d.parent === "P" ? ["p" + court("P"), ""] : ["", ""], d.parent === "M" ? ["m" + court("M"), ""] : ["", ""]];
-    const txt = { [e.rend]: `fin ${e.heure}`, [e.recoit]: `dès ${e.heure}` };
-    return [["p" + (d.parent === "P" ? " compte" : "") + court("P"), txt.P], ["m" + (d.parent === "M" ? " compte" : "") + court("M"), txt.M]];
+    const txt = e ? { [e.rend]: `fin ${e.heure}`, [e.recoit]: `dès ${e.heure}` } : {};
+    const cellule = (x) => (e ? [x.toLowerCase() + (d.parent === x ? " compte" : "") + court(x), txt[x]]
+      : d.parent === x ? [x.toLowerCase() + court(x), ""] : ["", ""]);
+    return { P: cellule("P"), M: cellule("M") };
   };
   let html = "";
   for (let mo = 0; mo < 12; mo++) {
     html += `<div class="mois"><h3>${G.MOIS[mo]}</h3><table><colgroup><col style="width:50px">
-      ${res.map(() => "<col><col>").join("")}${G.ZONES.map(() => `<col style="width:13px">`).join("")}</colgroup>`;
-    if (deux) html += `<tr><th></th>${etat.plannings.map((p, k) => `<th colspan="2" class="groupe" title="${esc(p.nom)}">${k + 1}. ${esc(p.nom)}</th>`).join("")}<th colspan="3"></th></tr>`;
-    html += `<tr><th></th>${res.map(() => `<th class="groupe">Papa</th><th>Maman</th>`).join("")}
+      ${cols.map((c) => "<col>".repeat(c.length)).join("")}${G.ZONES.map(() => `<col style="width:13px">`).join("")}</colgroup>`;
+    if (deux) html += `<tr><th></th>${etat.plannings.map((p, k) => `<th colspan="${cols[k].length}" class="groupe" title="${esc(p.nom)}">${k + 1}. ${esc(p.nom)}</th>`).join("")}<th colspan="3"></th></tr>`;
+    html += `<tr><th></th>${cols.map((c) => c.map((x, i) => `<th${i === 0 ? ` class="groupe"` : ""}>${nom(x)}</th>`).join("")).join("")}
       ${G.ZONES.map((z) => `<th class="z${refs.has(z) ? " ref" : ""}" title="Vacances zone ${z}${refs.has(z) ? "" : " (indicatif)"}">${z}</th>`).join("")}</tr>`;
     res[0].jours.forEach((d, k) => {
       if (d.mois !== mo) return;
       const diff = deux && d.parent !== res[1].jours[k].parent;
       html += `<tr class="${d.js >= 5 ? "we" : ""}"><td class="j${d.ferie ? " ferie" : ""}"${d.ferie ? ` title="${esc(d.ferie)}"` : ""}>
         <span class="${diff ? "diff" : ""}">${LMMJVSD[d.js]} ${d.quantieme}</span></td>`;
-      for (const r of res) {
-        cellules(r.jours[k]).forEach(([cls, txt], c) => { html += `<td class="${cls}${c === 0 ? " debut" : ""}">${txt}</td>`; });
-      }
+      res.forEach((r, n) => {
+        const cel = cellules(r.jours[k]);
+        cols[n].forEach((x, c) => { const [cls, txt] = cel[x]; html += `<td class="${cls}${c === 0 ? " debut" : ""}">${txt}</td>`; });
+      });
       for (const z of G.ZONES) {
         const nom = vac[z].get(d.iso);
         const titre = [d.ferie, nom && `${nom} zone ${z}`].filter(Boolean).join(" · ");
@@ -380,9 +387,9 @@ function rendreCalendrier(res) {
 // Effet du partage des vacances pour l'année affichée (le réglage porte sur les années paires).
 const parite = (y) => (y % 2 === 0 ? "paire" : "impaire");
 const semainePapa = (p, y) => ((y % 2 === 0) === (p.petitesVacancesPapa === 1) ? "1res" : "2es");
-const encartPetites = (p, y) => `En ${y} (${parite(y)}), Papa aura les ${semainePapa(p, y)} semaines`;
+const encartPetites = (p, y) => `En ${y} (${parite(y)}), ${nom("P")} aura les ${semainePapa(p, y)} semaines`;
 const encartEte = (p, y) =>
-  `En ${y} (${parite(y)}), Papa aura les quinzaines ${(y % 2 === 0) === (p.etePapa === "1-3") ? "1 et 3" : "2 et 4"}`;
+  `En ${y} (${parite(y)}), ${nom("P")} aura les quinzaines ${(y % 2 === 0) === (p.etePapa === "1-3") ? "1 et 3" : "2 et 4"}`;
 const encartFusion = (n) => (n === 0 ? "0 : aucune fusion"
   : n === 1 ? "Un jour seul chez un parent, entre deux périodes de l'autre, est fusionné"
   : `Les périodes de ${n} jours ou moins chez un parent, entre deux périodes de l'autre, sont fusionnées`);
@@ -406,16 +413,25 @@ function rendrePlanning(k, r) {
   const autre = p.semainesPapa === "paires" ? "impaires" : "paires";
   el.innerHTML = `
     <div class="grille-regles" data-k="${k}">
+      <fieldset><legend>Parents</legend>
+        <label class="champ">1ᵉʳ parent <input type="text" data-nom="P" value="${nom("P")}" maxlength="30"></label>
+        <label class="champ">2ᵈ parent <input type="text" data-nom="M" value="${nom("M")}" maxlength="30"></label>
+        <p class="aide">Noms communs aux deux plannings (calendrier, PDF, agenda). Vide : ${esc(G.NOM_DEFAUT.P)} / ${esc(G.NOM_DEFAUT.M)}.
+          Les réglages ci-dessous sont exprimés pour le 1ᵉʳ parent ; le 2ᵈ a toujours l'inverse.</p>
+      </fieldset>
       <fieldset><legend>Planning</legend>
         <label class="champ">Nom <input type="text" data-champ="nom" value="${esc(p.nom)}"></label>
         <label class="champ">Zone de vacances <select data-champ="zone">${G.ZONES.map((z) => opt(z, `Zone ${z}`, p.zone)).join("")}</select></label>
         <p class="aide">Les vacances de cette zone déclenchent l'échange des vacances. Les autres zones sont affichées à titre indicatif.</p>
+        <label class="champ">Colonne ${nom("P")} <input type="checkbox" data-champ="afficher.P"${p.afficher.P ? " checked" : ""}${p.afficher.P && !p.afficher.M ? " disabled" : ""}></label>
+        <label class="champ">Colonne ${nom("M")} <input type="checkbox" data-champ="afficher.M"${p.afficher.M ? " checked" : ""}${p.afficher.M && !p.afficher.P ? " disabled" : ""}></label>
+        <p class="aide">Colonnes affichées dans le calendrier et le PDF (au moins une). Le calcul et les totaux ne changent pas.</p>
       </fieldset>
       <fieldset><legend>Hors vacances</legend>
         ${champsEchange("hors", p.hors)}
-        <label class="champ">Papa a les semaines <select data-champ="semainesPapa">${opt("paires", "paires", p.semainesPapa)}${opt("impaires", "impaires", p.semainesPapa)}</select></label>
+        <label class="champ">${nom("P")} a les semaines <select data-champ="semainesPapa">${opt("paires", "paires", p.semainesPapa)}${opt("impaires", "impaires", p.semainesPapa)}</select></label>
         <p class="aide">Une semaine va d'un échange au suivant ; elle est paire si l'échange qui l'ouvre tombe une semaine ISO de numéro pair.
-          Maman a les semaines ${autre}.</p>
+          ${nom("M")} a les semaines ${autre}.</p>
       </fieldset>
       <fieldset><legend>Vacances</legend>
         ${champsEchange("vacances", p.vacances)}
@@ -423,10 +439,10 @@ function rendrePlanning(k, r) {
           avant, et après la dernière semaine de vacances, le rythme hors vacances s'applique.</p>
       </fieldset>
       <fieldset><legend>Partage des vacances</legend>
-        <label class="champ">Petites vacances : les années paires, Papa a la
+        <label class="champ">Petites vacances : les années paires, ${nom("P")} a la
           <select data-champ="petitesVacancesPapa">${opt(1, "1re semaine", p.petitesVacancesPapa)}${opt(2, "2e semaine", p.petitesVacancesPapa)}</select></label>
         <p class="encart">${encartPetites(p, etat.annee)}</p>
-        <label class="champ">Été : les années paires, Papa a les quinzaines
+        <label class="champ">Été : les années paires, ${nom("P")} a les quinzaines
           <select data-champ="etePapa">${opt("1-3", "1 et 3", p.etePapa)}${opt("2-4", "2 et 4", p.etePapa)}</select></label>
         <p class="encart">${encartEte(p, etat.annee)}</p>
         <p class="aide">C'est l'inverse les années impaires. L'année est celle du début des vacances (Noël 2026-2027 : année paire).
@@ -448,7 +464,7 @@ function rendrePlanning(k, r) {
     <table class="blocs"><thead><tr><th>Vacances</th><th>Bloc</th><th>Du</th><th>Au</th><th>Chez</th></tr></thead><tbody>
       ${r.blocs.map((b) => `<tr><td>${esc(b.vacances)}</td><td>${b.ete ? "quinzaine" : "semaine"} ${b.numero}</td>
         <td>${fmtDate(b.du)} ${b.du.heure}</td><td>${fmtDate(b.au)} ${b.au.heure}</td>
-        <td class="${b.parent}">${G.NOM[b.parent]}</td></tr>`).join("")}
+        <td class="${b.parent}">${nom(b.parent)}</td></tr>`).join("")}
     </tbody></table>`;
 }
 
@@ -459,10 +475,16 @@ document.querySelector(".onglets").addEventListener("click", (ev) => {
   etat.onglet = b.dataset.onglet; rendre(); sauver();
 });
 $("#onglet-planning").addEventListener("change", (ev) => {
-  const t = ev.target, champ = t.dataset.champ; if (!champ) return;
+  const t = ev.target;
+  if (t.dataset.nom) {
+    etat.noms = G.definirNoms(Object.assign({}, etat.noms, { [t.dataset.nom]: t.value }));
+    rendre(); sauver(); return;
+  }
+  const champ = t.dataset.champ; if (!champ) return;
   const k = +etat.onglet, p = JSON.parse(JSON.stringify(etat.plannings[k]));
   const [a, b] = champ.split(".");
-  if (b) p[a][b] = t.value; else p[a] = t.value;
+  const v = t.type === "checkbox" ? t.checked : t.value;
+  if (b) p[a][b] = v; else p[a] = v;
   etat.plannings[k] = G.normaliser(p);
   rendre(); sauver();
 });
@@ -481,11 +503,13 @@ $("#onglet-planning").addEventListener("click", (ev) => {
 $("#annee").addEventListener("change", (ev) => { etat.annee = +ev.target.value; rendre(); sauver(); });
 $("#btnImporter").addEventListener("click", () => $("#fichier").click());
 $("#fichier").addEventListener("change", (ev) => { if (ev.target.files[0]) importer(ev.target.files[0]); ev.target.value = ""; });
-$("#btnExporter").addEventListener("click", () => telecharger(`garde_${etat.annee}.json`, { format: FORMAT, annee: etat.annee, plannings: etat.plannings }));
+$("#btnExporter").addEventListener("click", () => telecharger(`garde_${etat.annee}.json`, { format: FORMAT, annee: etat.annee, noms: etat.noms, plannings: etat.plannings }));
 $("#btnPdf").addEventListener("click", () => {
   const doc = Impression.documentPDF(etat.plannings, etat.annee);
   Impression.versJsPDF(window.jspdf.jsPDF, doc).save(doc.fichier);
 });
+/** Nom de parent -> morceau de nom de fichier ("Léa B." -> "lea_b"). */
+const fichierNom = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "parent";
 function infoIcs() {
   const k = +$("#icsPlanning").value, parent = $("#icsParent").value, annee = +$("#icsAnnee").value;
   const n = G.periodes(etat.plannings[k], annee, parent).length;
@@ -496,6 +520,8 @@ function infoIcs() {
 $("#btnIcs").addEventListener("click", () => {
   const k = $("#icsPlanning").value;
   $("#icsPlanning").innerHTML = etat.plannings.map((p, i) => opt(i, `${i + 1}. ${esc(p.nom)}`, k || 0)).join("");
+  const parent = $("#icsParent").value || "P";
+  $("#icsParent").innerHTML = ["P", "M"].map((x) => opt(x, nom(x), parent)).join("");
   $("#icsAnnee").innerHTML = G.ANNEES.map((a) => opt(a, a, etat.annee)).join("");
   infoIcs();
   $("#dlgIcs").showModal();
@@ -506,7 +532,7 @@ $("#dlgIcs").addEventListener("close", () => {
   const p = etat.plannings[+$("#icsPlanning").value], parent = $("#icsParent").value, annee = +$("#icsAnnee").value;
   const blob = new Blob([G.icalendar(p, annee, parent)], { type: "text/calendar;charset=utf-8" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `garde_${G.NOM[parent].toLowerCase()}_${annee}.ics`;
+  a.href = URL.createObjectURL(blob); a.download = `garde_${fichierNom(G.NOM[parent])}_${annee}.ics`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
