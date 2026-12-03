@@ -24,6 +24,10 @@ calendrier pour comparer.
 Maman a toujours l'inverse de Papa. Les années impaires, le partage des
 vacances est inversé.
 
+Les noms « Papa » et « Maman » sont modifiables (encadré « Parents »,
+communs aux deux plannings) : ils remplacent ces mots partout (calendrier,
+PDF, agenda). Les règles restent exprimées pour le 1ᵉʳ parent (« Papa »).
+
 ## Définitions
 
 - **Semaine (hors vacances)** : du jour d'échange hors vacances (à l'heure

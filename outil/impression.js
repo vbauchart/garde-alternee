@@ -41,18 +41,18 @@
     plannings.forEach((p, n) => {
       const t = res[n].total, nom = deux ? `${n + 1}. ${p.nom} : ` : "";
       regles.push(...couper(nom + G.texteRegles(p).join(" "), 250));
-      totaux.push(`${nom || ""}Total ${annee} : Papa ${t.P} jours, Maman ${t.M} jours (écart ${t.ecart}).`);
+      totaux.push(`${nom || ""}Total ${annee} : ${G.NOM.P} ${t.P} jours, ${G.NOM.M} ${t.M} jours (écart ${t.ecart}).`);
     });
     const incomplet = res.some((r) => r.incomplet)
       ? [`Calendrier scolaire officiel connu jusqu'au ${G.CALENDRIER_CONNU_JUSQUA.split("-").reverse().join("/")} : vacances suivantes non prises en compte.`] : [];
 
     return {
       entetes,
-      legende: [...(vus.has("P") ? [[BLEU, "Papa"]] : []), ...(vus.has("M") ? [[ORANGE, "Maman"]] : []), ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
+      legende: [...(vus.has("P") ? [[BLEU, G.NOM.P]] : []), ...(vus.has("M") ? [[ORANGE, G.NOM.M]] : []), ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
       titres: [`Planning de garde ${annee} : 1er semestre`, `Planning de garde ${annee} : 2e semestre`],
       notes: [
         regles,
-        [...totaux, ...incomplet, "Signature Papa :                    Date :              Signature Maman :                    Date :"],
+        [...totaux, ...incomplet, `Signature ${G.NOM.P} :                    Date :              Signature ${G.NOM.M} :                    Date :`],
       ],
       jours: res[0].jours,
       jour(k) {

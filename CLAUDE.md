@@ -17,8 +17,15 @@ calendrier annuel, et l'exporte en PDF, ICS et JSON. Publié sur GitHub Pages.
 - **Tout en français** : code (noms de variables/fonctions), commentaires,
   interface, messages de commit, docs. Garder ce style (`calculer`,
   `normaliser`, `parent`, `jours`, `echange`…).
-- Parents codés `"P"` (Papa) et `"M"` (Maman) ; `NOM = { P: "Papa", M: "Maman" }`.
-  Maman a toujours l'inverse de Papa ; les réglages sont exprimés pour Papa.
+- Parents codés `"P"` (Papa, 1ᵉʳ parent) et `"M"` (Maman, 2ᵈ parent).
+  Maman a toujours l'inverse de Papa ; les réglages sont exprimés pour Papa
+  (d'où les clés `semainesPapa`, `etePapa`… qu'on ne renomme pas).
+- **Noms affichés modifiables** : ne jamais écrire « Papa » / « Maman » en
+  dur dans un texte affiché (UI, PDF, ICS, `texteRegles`) ; utiliser
+  `G.NOM.P` / `G.NOM.M` (getter, défini par `G.definirNoms(noms)`, défauts
+  `G.NOM_DEFAUT`). Dans l'éditeur, `nom(x)` = `esc(G.NOM[x])` pour le HTML.
+  Les noms sont communs aux deux plannings : `etat.noms`, enregistrés dans
+  localStorage et dans le JSON (`noms`, absent → défauts).
 - JS vanilla, `"use strict"`, IIFE exportant à la fois pour le navigateur
   (`window.Garde`, `window.Impression`) et node (`module.exports`). Pas de
   modules ES, pas de framework, pas de bundler : `editeur.html` doit
@@ -96,9 +103,9 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
 
 ### Fichier JSON exporté / localStorage
 
-- Export : `{ format: "garde-alternee/2", annee, plannings: [p1, p2?] }`,
+- Export : `{ format: "garde-alternee/2", annee, noms: {P, M}, plannings: [p1, p2?] }`,
   nom `garde_<année>.json`. Import par bouton ou glisser-déposer.
-- Clés localStorage : `garde-alternee.config.v2` (`{annee, plannings, onglet}`),
+- Clés localStorage : `garde-alternee.config.v2` (`{annee, plannings, noms, onglet}`),
   `garde-alternee.vacances.v1` et `garde-alternee.feries.v1`
   (`{date, lignes}` = cache brut des API). `garde-alternee.scenarios.v1` est
   une ancienne clé supprimée au démarrage.
@@ -174,7 +181,7 @@ Référence de non-régression (réglages par défaut, 2027, données intégrée
   plannings 1 et 2.
 - Exports : PDF (`Impression.documentPDF` → `versJsPDF`, fichier
   `garde_<année>.pdf`), ICS (dialogue planning/parent/année →
-  `garde_<parent>_<année>.ics`), JSON.
+  `garde_<nom du parent sans accents>_<année>.ics`, via `fichierNom`), JSON.
 
 ## PDF (impression.js)
 

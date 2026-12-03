@@ -10,6 +10,9 @@ de l'année). Les règles sont décrites dans [`CONTRAINTES.md`](CONTRAINTES.md)
 Ouvrir `outil/editeur.html` dans un navigateur (ou la version publiée sur
 GitHub Pages).
 
+- **Parents** (dans l'onglet d'un planning) : les noms affichés à la place de
+  « Papa » et « Maman », communs aux deux plannings (calendrier, PDF, agenda,
+  JSON).
 - **Planning 1** : les règles du planning, et les colonnes (Papa, Maman ou
   les deux) affichées pour ce planning dans le calendrier et le PDF.
 - **Planning 2** (facultatif) : une variante, réglée de la même façon et
@@ -23,7 +26,7 @@ GitHub Pages).
 - **Télécharger le PDF** : 2 pages A4 paysage (calendrier, règles, totaux,
   signatures).
 - **Exporter l'agenda (ICS)…** : choisir le planning (1 ou 2), le parent et
-  l'année ; télécharge `garde_<parent>_<année>.ics`, avec un événement
+  l'année ; télécharge `garde_<nom du parent>_<année>.ics`, avec un événement
   « Enfants chez … » par période de garde, d'un échange au suivant (heure de
   Paris). Les périodes à cheval sur deux années sont coupées au 1er janvier.
 - **Exporter le JSON / Ouvrir…** : sauvegarder ou recharger la configuration
