@@ -69,7 +69,7 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
   semainesPapa: "paires",       // "paires" | "impaires" (n° ISO de la semaine de l'échange qui ouvre la semaine)
   petitesVacancesPapa: 1,       // 1 | 2 : semaine de Papa aux petites vacances, années PAIRES
   etePapa: "1-3",               // "1-3" | "2-4" : quinzaines de Papa l'été, années PAIRES
-  fusionMax: 3,                 // 0..FUSION_LIMITE(6) ; 0 = jamais de fusion
+  fusionMax: 2,                 // 0..FUSION_LIMITE(6) ; 0 = jamais de fusion
   noms: { P: "Papa", M: "Maman" }, // noms affichés (30 car. max, vide → défaut)
   afficher: { P: true, M: true }, // colonnes affichées (calendrier + PDF), au moins une ; sans effet sur le calcul
   typeAnnee: "calendaire",      // "calendaire" | "scolaire" ; réglé par le planning 1, imposé au planning 2
@@ -154,8 +154,9 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
 9. **Courtes** : après fusion, suites < `COURT_MIN` (3) jours → `court: true`.
 
 Référence de non-régression (réglages par défaut, 2027, données intégrées) :
-`total.P = 167`, `total.M = 198`, 3 fusions ; année scolaire 2027-2028 :
-`189 / 177`, 4 fusions (mêmes jours que 2027 + 2028 calendaires) ; exemples chiffrés dans
+`total.P = 176`, `total.M = 189`, aucune fusion (avec `fusionMax: 3` :
+`167 / 198`, 3 fusions) ; année scolaire 2027-2028 : `189 / 177`, aucune
+fusion (mêmes jours que 2027 + 2028 calendaires) ; exemples chiffrés dans
 `CONTRAINTES.md` (hiver 2027 zone C, été 2027 fusionné, férié 25/12/2027).
 
 ## Données externes (data.gouv.fr)

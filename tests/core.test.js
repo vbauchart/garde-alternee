@@ -10,6 +10,7 @@ const jour = (r, iso) => r.jours.find((d) => d.iso === iso);
 const echange = (r, iso) => { const e = jour(r, iso).echange; return e && [e.rend, e.recoit, e.heure, e.compte]; };
 const parents = (r, du, au) => r.jours.filter((d) => d.iso >= du && d.iso <= au).map((d) => d.parent).join("");
 const R2027 = G.calculer({}, 2027);
+const F3 = G.calculer({ fusionMax: 3 }, 2027); // exemples de fusion de CONTRAINTES.md (fusion à 3 jours)
 
 describe("dates (jours depuis 1970, UTC)", () => {
   test("versJour / versIso sont inverses, y compris années bissextiles", () => {
@@ -109,7 +110,7 @@ describe("année calendaire ou scolaire", () => {
     assert.equal(s.jours.at(-1).iso, "2028-08-31");
     assert.equal(s.jours.length, 366);
     assert.equal(s.libelle, "2027-2028");
-    assert.deepEqual([s.total.P, s.total.M, s.fusions.length], [189, 177, 4]);
+    assert.deepEqual([s.total.P, s.total.M, s.fusions.length], [189, 177, 0]);
   });
   test("année scolaire = mêmes jours que les années calendaires", () => {
     const s = G.calculer({ typeAnnee: "scolaire" }, 2027);
@@ -125,13 +126,19 @@ describe("année calendaire ou scolaire", () => {
 });
 
 describe("calculer : exemples de CONTRAINTES.md (2027, réglages par défaut)", () => {
-  test("référence de non-régression", () => {
+  test("référence de non-régression (fusion à 2 jours par défaut)", () => {
+    assert.equal(G.PLANNING_DEFAUT.fusionMax, 2);
     assert.equal(R2027.jours.length, 365);
-    assert.deepEqual([R2027.total.P, R2027.total.M, R2027.total.ecart], [167, 198, 31]);
-    assert.deepEqual(R2027.fusions.map((f) => [f.du, f.au, f.parent, f.au_profit]), [
-      ["2027-07-01", "2027-07-03", "P", "M"], ["2027-10-21", "2027-10-23", "P", "M"], ["2027-12-16", "2027-12-18", "P", "M"]]);
+    assert.deepEqual([R2027.total.P, R2027.total.M, R2027.total.ecart], [176, 189, 13]);
+    assert.deepEqual(R2027.fusions, []);
     assert.equal(R2027.courtes.length, 0);
     assert.equal(R2027.incomplet, false);
+  });
+  test("référence de non-régression (fusion à 3 jours)", () => {
+    assert.deepEqual([F3.total.P, F3.total.M, F3.total.ecart], [167, 198, 31]);
+    assert.deepEqual(F3.fusions.map((f) => [f.du, f.au, f.parent, f.au_profit]), [
+      ["2027-07-01", "2027-07-03", "P", "M"], ["2027-10-21", "2027-10-23", "P", "M"], ["2027-12-16", "2027-12-18", "P", "M"]]);
+    assert.equal(F3.courtes.length, 0);
   });
   test("semaines hors vacances : parité ISO de l'échange qui ouvre la semaine", () => {
     assert.deepEqual(echange(R2027, "2027-01-13"), ["M", "P", "18h", "rend"]); // S2 paire -> Papa
@@ -169,12 +176,17 @@ describe("calculer : exemples de CONTRAINTES.md (2027, réglages par défaut)", 
     // été 2028 arrêté au 31/08 : 08/07 + 4 x 14 j = 02/09 > reprise 01/09
     assert.equal(G.calculer({}, 2028).blocs.filter((b) => b.vacances === "Été 2028").length, 3);
   });
-  test("été 2027 fusionné : Maman du mer. 23/06 au sam. 17/07", () => {
-    assert.deepEqual(echange(R2027, "2027-06-23"), ["P", "M", "18h", "rend"]);
-    assert.equal(parents(R2027, "2027-06-24", "2027-07-16"), "M".repeat(23));
-    assert.deepEqual(echange(R2027, "2027-07-17"), ["M", "P", "18h", "rend"]);
-    assert.equal(jour(R2027, "2027-06-30").echange, null); // échange supprimé par la fusion
-    assert.equal(jour(R2027, "2027-07-02").fusionne, true);
+  test("été 2027 fusionné (fusion à 3 jours) : Maman du mer. 23/06 au sam. 17/07", () => {
+    assert.deepEqual(echange(F3, "2027-06-23"), ["P", "M", "18h", "rend"]);
+    assert.equal(parents(F3, "2027-06-24", "2027-07-16"), "M".repeat(23));
+    assert.deepEqual(echange(F3, "2027-07-17"), ["M", "P", "18h", "rend"]);
+    assert.equal(jour(F3, "2027-06-30").echange, null); // échange supprimé par la fusion
+    assert.equal(jour(F3, "2027-07-02").fusionne, true);
+  });
+  test("par défaut (2 jours), les 3 jours de Papa début juillet 2027 ne sont pas fusionnés", () => {
+    assert.deepEqual(echange(R2027, "2027-06-30"), ["M", "P", "18h", "rend"]);
+    assert.equal(parents(R2027, "2027-06-30", "2027-07-04"), "MPPPM");
+    assert.ok(!R2027.jours.some((d) => d.fusionne));
   });
   test("sans fusion, la période courte de Papa réapparaît", () => {
     const r = G.calculer({ fusionMax: 0 }, 2027);

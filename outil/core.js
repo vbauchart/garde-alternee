@@ -36,7 +36,7 @@
     semainesPapa: "paires",       // semaines ISO (de l'échange qui ouvre la semaine) de Papa
     petitesVacancesPapa: 1,       // semaine de Papa aux petites vacances, années paires
     etePapa: "1-3",               // quinzaines de Papa l'été, années paires ("1-3" ou "2-4")
-    fusionMax: 3,                 // période de fusionMax jours ou moins rendue à l'autre parent (0 : jamais)
+    fusionMax: 2,                 // période de fusionMax jours ou moins rendue à l'autre parent (0 : jamais)
     noms: { P: "Papa", M: "Maman" }, // noms affichés des parents de ce planning (codes "P" / "M")
     afficher: { P: true, M: true }, // colonnes Papa / Maman affichées (calendrier et PDF ; sans effet sur le calcul)
     typeAnnee: "calendaire",      // période des calculs : "calendaire" (1er janvier) ou "scolaire" (1er septembre) ; réglée par le planning 1
@@ -229,6 +229,7 @@
       if (Number.isFinite(n)) return Math.min(FUSION_LIMITE, Math.max(0, n));
     }
     if (p.fusionCourtes === false || p.fusionCourtes === "false") return 0;
+    if (p.fusionCourtes === true || p.fusionCourtes === "true") return 3;
     return PLANNING_DEFAUT.fusionMax;
   }
 
