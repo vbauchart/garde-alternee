@@ -231,6 +231,15 @@ describe("calculer : exemples de CONTRAINTES.md (2027, réglages par défaut)", 
       ["2028-07-04", "2028-07-04", "M"]]);
     assert.deepEqual([r.total.P, r.total.M], [190, 176]);
   });
+  test("échange à minuit (0h) : les périodes courtes sont quand même fusionnées", () => {
+    // la période qui finit lundi 0h pile ne recouvre aucune minute du lundi qui lui est compté
+    const p = { zone: "A", fusionMax: 2,
+      hors: { jour: "dimanche", heure: "23h59", compte: "rend" }, vacances: { jour: "lundi", heure: "0h", compte: "rend" } };
+    const r = G.calculer(p, 2027);
+    assert.deepEqual(r.fusions.map((f) => [f.du, f.parent, f.jours]), [
+      ["2027-02-15", "P", 1], ["2027-04-12", "P", 1], ["2027-07-05", "P", 1], ["2027-10-25", "P", 1], ["2027-12-20", "P", 1]]);
+    assert.deepEqual([r.courtes.length, r.total.P, r.total.M], [0, 167, 198]);
+  });
   test("au-delà du calendrier connu, l'année est signalée incomplète", () => {
     assert.equal(G.calculer({}, 2028).incomplet, true);
     assert.equal(G.calculer({ typeAnnee: "scolaire" }, 2027).incomplet, false);

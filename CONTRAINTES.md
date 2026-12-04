@@ -94,6 +94,7 @@ grisé dans le planning 2, qui suit le planning 1.
     à Papa.
   - Les fusions sont faites de la plus courte à la plus longue. Elles ne
     compensent pas les jours perdus : l'écart Papa / Maman peut augmenter.
+  - C'est vrai quelle que soit l'heure d'échange, minuit (0h) compris.
   - Les jours fusionnés sont hachurés dans le calendrier et listés à gauche.
 - **Jour férié** : un échange qui tombe un jour férié est **reporté au
   lendemain**, à la même heure (ex. sam. 25/12/2027 → dim. 26/12 18h).

@@ -419,19 +419,24 @@
     // Option fusion : la plus courte période de p.fusionMax jours ou moins est
     // rendue à l'autre parent (suppression des deux transitions qui l'encadrent),
     // puis on recommence.
-    const fusionnes = new Set(), fusions = [];
+    const fusionnes = new Set(), fusions = [], ignorees = new Set();
     let { parJour, echJour } = compter();
     while (p.fusionMax > 0) {
-      const c = suites(parJour).filter((x) => x.n <= p.fusionMax).sort((x, y) => x.n - y.n || x.du - y.du)[0];
+      const c = suites(parJour).filter((x) => x.n <= p.fusionMax && !ignorees.has(x.du))
+        .sort((x, y) => x.n - y.n || x.du - y.du)[0];
       if (!c) break;
-      // période (entre deux transitions) de ce parent qui recouvre le plus ces jours
-      let meilleur = -1, recouvre = 0;
+      // période (entre deux transitions) de ce parent qui recouvre le plus ces
+      // jours, bornes comprises : une période qui finit à 0h pile (échange à
+      // minuit, jour compté à celui qui rend) recouvre 0 minute du jour compté ;
+      // à égalité, la plus tôt (celle qui finit au début de la suite, pas celle
+      // qui commence le lendemain).
+      let meilleur = -1, recouvre = -1;
       for (let i = 0; i + 1 < trans.length; i++) {
         if (trans[i].recoit !== c.parent) continue;
         const r = Math.min(trans[i + 1].t, (c.au + 1) * 1440) - Math.max(trans[i].t, c.du * 1440);
         if (r > recouvre) { recouvre = r; meilleur = i; }
       }
-      if (meilleur < 0) break;
+      if (meilleur < 0) { ignorees.add(c.du); continue; } // par sécurité : on passe à la suivante
       trans.splice(meilleur, 2);
       for (let x = c.du; x <= c.au; x++) fusionnes.add(x);
       if (c.au >= debut && c.du <= fin) {
