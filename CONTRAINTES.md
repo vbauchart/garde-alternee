@@ -18,9 +18,10 @@ calendrier pour comparer.
 | Semaines hors vacances | Papa a les semaines paires ou impaires | paires |
 | Petites vacances | les années paires, Papa a la 1ʳᵉ ou la 2ᵉ semaine | 1ʳᵉ |
 | Été | les années paires, Papa a les quinzaines 1 et 3 ou 2 et 4 | 1 et 3 |
-| Fusion des périodes courtes | nombre de jours, de 0 (jamais) à 6 | 3 |
+| Fusion des périodes courtes | nombre de jours, de 0 (jamais) à 6 | 2 |
 | Noms des parents | texte libre (30 caractères au plus) | Papa, Maman |
 | Colonnes affichées | Papa et/ou Maman (au moins une) ; affichage seul, sans effet sur le calcul | les deux |
+| Année | calendaire (1er janvier - 31 décembre) ou scolaire (1er septembre - 31 août) ; réglée dans le planning 1, commune aux deux | calendaire |
 
 Maman a toujours l'inverse de Papa. Les années impaires, le partage des
 vacances est inversé.
@@ -29,6 +30,27 @@ Les noms « Papa » et « Maman » sont modifiables **pour chaque planning**
 (encadré « Parents ») : le planning 2 peut concerner deux autres personnes.
 Ils remplacent ces mots partout (calendrier, PDF, agenda). Les règles
 restent exprimées pour le 1ᵉʳ parent (« Papa »).
+
+## Année calendaire ou scolaire
+
+Le réglage « Année » du planning 1 fixe la période de tous les calculs et
+affichages : calendrier (12 mois de janvier à décembre, ou de septembre à
+août), totaux, alertes, fusions listées, PDF (« septembre à février » /
+« mars à août »), agenda ICS (périodes coupées au 1er septembre) et noms des
+fichiers exportés (`garde_2027-2028.pdf`). Il est commun aux deux plannings :
+grisé dans le planning 2, qui suit le planning 1.
+
+- L'année scolaire **2027-2028** va du mer. 1/09/2027 au jeu. 31/08/2028.
+- Les règles ne changent pas : un jour donné a le même parent en année
+  calendaire et en année scolaire. Seule la période comptée change.
+- La parité des vacances reste celle de l'année de **début** des vacances :
+  en 2027-2028, Toussaint et Noël 2027 sont des vacances d'année impaire,
+  hiver, printemps et été 2028 d'année paire.
+- Années scolaires proposées : à partir de l'année scolaire en cours, tant
+  que le calendrier scolaire est connu au 1er septembre (calendrier intégré :
+  2027-2028 seulement).
+- Exemple (réglages par défaut, zone C, 2027-2028) : Papa 189 jours,
+  Maman 177.
 
 ## Définitions
 
@@ -57,7 +79,7 @@ restent exprimées pour le 1ᵉʳ parent (« Papa »).
   celui qui les **reçoit**, selon le réglage de l'échange (hors vacances ou
   vacances).
 - **Fusion des périodes courtes** : une période de **N jours ou moins**
-  (jours comptés ; N réglable, 3 par défaut) chez un parent, coincée entre
+  (jours comptés ; N réglable, 2 par défaut) chez un parent, coincée entre
   deux périodes de l'autre parent, est **rendue à l'autre parent** : les deux
   échanges qui l'encadrent sont supprimés et les trois périodes n'en font
   plus qu'une. N = 0 : jamais de fusion ; N = 1 : seul un jour isolé est
@@ -65,9 +87,11 @@ restent exprimées pour le 1ᵉʳ parent (« Papa »).
   cochée = 3, décochée = 0.
   - Cela arrive surtout au début ou à la fin des vacances, quand le jour
     d'échange des vacances diffère du jour d'échange hors vacances.
-  - Exemple (réglages par défaut, 2027) : Papa aurait les enfants du mer.
-    30/06 18h au sam. 3/07 18h (début de l'été, 1ʳᵉ quinzaine à Maman) ;
-    avec la fusion, Maman les garde du mer. 23/06 au sam. 17/07.
+  - Exemple (2027, fusion réglée à 3 jours) : Papa aurait les enfants du
+    mer. 30/06 18h au sam. 3/07 18h, soit 3 jours comptés (début de l'été,
+    1ʳᵉ quinzaine à Maman) ; avec la fusion, Maman les garde du mer. 23/06
+    au sam. 17/07. Avec le réglage par défaut (2 jours), ces 3 jours restent
+    à Papa.
   - Les fusions sont faites de la plus courte à la plus longue. Elles ne
     compensent pas les jours perdus : l'écart Papa / Maman peut augmenter.
   - Les jours fusionnés sont hachurés dans le calendrier et listés à gauche.

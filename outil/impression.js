@@ -1,4 +1,5 @@
-/* PDF du planning de garde : 2 pages A4 paysage (6 mois par page).
+/* PDF du planning de garde : 2 pages A4 paysage (6 mois par page ; de
+ * janvier ou de septembre selon l'année, calendaire ou scolaire).
  *
  * Pour chaque planning (1 ou 2), deux colonnes Papa / Maman ; puis une colonne
  * de vacances par zone de référence. La mise en page produit une liste
@@ -25,12 +26,15 @@
     return lignes;
   }
 
-  /** Contenu : { entetes, legende, titres, notes: [lignes page 1, lignes page 2], jour(k) -> cellules }. */
+  /** Contenu : { type, entetes, legende, titres, mois (ordre d'affichage), notes: [lignes page 1, lignes page 2], jour(k) -> cellules }. */
   function contenu(plannings, annee) {
+    // année calendaire ou scolaire : celle du planning 1, pour tous les plannings
+    const type = G.normaliser(plannings[0]).typeAnnee, lib = G.libelleAnnee(type, annee);
+    plannings = plannings.map((p) => Object.assign({}, p, { typeAnnee: type }));
     const res = plannings.map((p) => G.calculer(p, annee));
     const deux = plannings.length > 1;
     const zones = [...new Set(plannings.map((p) => G.normaliser(p).zone))];
-    const vac = zones.map((z) => G.joursVacances(z, annee));
+    const vac = zones.map((z) => G.joursVacances(z, annee, type));
     const cols = plannings.map((p) => G.colonnes(p)); // colonnes Papa / Maman affichées, comme dans l'éditeur
     const vus = new Set(cols.flat());
     const entetes = [];
@@ -47,15 +51,18 @@
     plannings.forEach((p, n) => {
       const t = res[n].total, nom = deux ? `${n + 1}. ${p.nom} : ` : "";
       regles.push(...couper(nom + G.texteRegles(p).join(" "), 250));
-      totaux.push(`${nom || ""}Total ${annee} : ${noms[n].P} ${t.P} jours, ${noms[n].M} ${t.M} jours (écart ${t.ecart}).`);
+      totaux.push(`${nom || ""}Total ${lib} : ${noms[n].P} ${t.P} jours, ${noms[n].M} ${t.M} jours (écart ${t.ecart}).`);
     });
     const incomplet = res.some((r) => r.incomplet)
       ? [`Calendrier scolaire officiel connu jusqu'au ${G.CALENDRIER_CONNU_JUSQUA.split("-").reverse().join("/")} : vacances suivantes non prises en compte.`] : [];
 
     return {
-      entetes,
+      type, entetes,
       legende: [...(vus.has("P") ? [[BLEU, legendeNom("P")]] : []), ...(vus.has("M") ? [[ORANGE, legendeNom("M")]] : []), ...zones.map((z) => [JAUNE, `Vacances zone ${z}`]), [ROUGE, "Jour férié"]],
-      titres: [`Planning de garde ${annee} : 1er semestre`, `Planning de garde ${annee} : 2e semestre`],
+      titres: type === "scolaire"
+        ? [`Planning de garde ${lib} : septembre à février`, `Planning de garde ${lib} : mars à août`]
+        : [`Planning de garde ${annee} : 1er semestre`, `Planning de garde ${annee} : 2e semestre`],
+      mois: G.ordreMois(type),
       notes: [
         regles,
         [...totaux, ...incomplet, ...signatures],
@@ -115,7 +122,7 @@
       x += 0.017 + 0.0072 * label.length + 0.01;
     }
     const margeG = 0.012, largeurMois = (1 - 2 * margeG) / 6;
-    for (let k = 0; k < 6; k++) dessinerMois(ops, c, page * 6 + k, margeG + k * largeurMois + 0.003, largeurMois - 0.006, 0.89, 0.0245);
+    for (let k = 0; k < 6; k++) dessinerMois(ops, c, c.mois[page * 6 + k], margeG + k * largeurMois + 0.003, largeurMois - 0.006, 0.89, 0.0245);
     const lignes = c.notes[page];
     lignes.forEach((s, k) => ops.push({ t: "text", x: 0.012, y: 0.012 + (lignes.length - 1 - k) * 0.0125, s, size: 5.5, italic: true }));
     return ops;
@@ -124,7 +131,7 @@
   /** Document complet : { fichier, pages: [ops, ops] }. */
   function documentPDF(plannings, annee) {
     const c = contenu(plannings, annee);
-    return { fichier: `garde_${annee}.pdf`, pages: [dessinerPage(c, 0), dessinerPage(c, 1)] };
+    return { fichier: `garde_${G.libelleAnnee(c.type, annee)}.pdf`, pages: [dessinerPage(c, 0), dessinerPage(c, 1)] };
   }
 
   // ---------- Rendu jsPDF ----------
