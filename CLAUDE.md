@@ -52,7 +52,9 @@ calendrier annuel, et l'exporte en PDF, ICS et JSON. Publié sur GitHub Pages.
 | `outil/impression.js` | Mise en page PDF en liste d'opérations abstraites (repère 0..1), puis rendu jsPDF. API `window.Impression`. |
 | `outil/jspdf.umd.min.js` | jsPDF vendored (ne pas modifier). |
 | `CONTRAINTES.md` | Spécification des règles (source de vérité métier). |
-| `.github/workflows/pages.yml` | Déploiement Pages sur push `master` touchant `outil/**` : copie les 4 fichiers dans `_site/` (`editeur.html` → `index.html` aussi). Ajouter tout nouveau fichier de `outil/` à la liste `cp`. |
+| `.github/workflows/tests.yml` | `node --test` (node 18 et 22) sur chaque PR vers `master` et push sur `master`. |
+| `tests/` | Tests unitaires `node:test` (voir « Tests / vérification »). |
+| `.github/workflows/pages.yml` | Déploiement Pages sur push `master` touchant `outil/**`, après `node --test` (job `tests`) : copie les 4 fichiers dans `_site/` (`editeur.html` → `index.html` aussi). Ajouter tout nouveau fichier de `outil/` à la liste `cp`. |
 
 Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js`.
 
@@ -219,6 +221,9 @@ fusion (mêmes jours que 2027 + 2028 calendaires) ; exemples chiffrés dans
 
 Tests unitaires avec le lanceur intégré de node (`node:test`, aucune
 dépendance, pas de package.json) : **`node --test`** à la racine (≈ 1,5 s).
+Lancés par GitHub Actions (`.github/workflows/tests.yml`) sur chaque PR vers
+`master` et chaque push sur `master`, avec node 18 et 22 ; le déploiement
+Pages (`pages.yml`) ne se fait que si les tests passent.
 
 | Fichier | Contenu |
 |---|---|
