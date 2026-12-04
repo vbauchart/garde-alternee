@@ -224,6 +224,7 @@ dépendance, pas de package.json) : **`node --test`** à la racine (≈ 1,5 s).
 | `tests/core.test.js` | dates, heures, fériés calculés, `normaliser`, année scolaire, exemples chiffrés de `CONTRAINTES.md`, cas limites (fin de bloc le jour de la reprise, seuil des périodes courtes, ordre des fusions) |
 | `tests/invariants.test.js` | propriétés vraies pour ~140 combinaisons de réglages × 2 ans : totaux, continuité des échanges, pas d'échange un férié, plus de période ≤ `fusionMax`, `courtes` exactes, blocs alternés, année scolaire = années calendaires |
 | `tests/donnees.test.js` | `lireCalendrierOfficiel` (API simulée), `chargerVacances`, `chargerFeries`, report sur fériés consécutifs. **Modifie l'état global** : fichier séparé (un processus par fichier) |
+| `tests/miroir.test.js` | relations entre réglages : inverser les réglages de partage inverse tout le résultat (jours, totaux, blocs, fusions, alertes, ICS) ; seul l'ordre des heures d'échange compte ; « rend » ↔ « reçoit » ne change que les jours d'échange ; changer de zone ne change rien loin des vacances |
 | `tests/ics.test.js` | `periodes` (partition de l'année), `icalendar` (CRLF, 75 octets, UID stables, échappement) |
 | `tests/impression.test.js` | `documentPDF` (ordre des mois, une ligne par jour, repère 0..1), `texteWinAnsi` |
 
@@ -232,6 +233,10 @@ dépendance, pas de package.json) : **`node --test`** à la racine (≈ 1,5 s).
   changer les valeurs de référence : les recalculer et vérifier l'écart.
 - Une évolution volontaire d'une règle doit faire échouer des tests : mettre
   à jour les valeurs attendues **et** `CONTRAINTES.md` dans le même commit.
+- **Bug connu** (test `todo` dans `miroir.test.js`) : avec un échange à 0h,
+  une période qui finit à minuit pile ne recouvre pas son jour compté ; la
+  fusion ne trouve pas d'échange à supprimer et s'arrête (`break`) pour toute
+  l'année. Quand il sera corrigé, retirer l'option `todo`.
 - La marge de ±70 jours n'a aucun effet observable avec les données
   actuelles (aucun test ne la couvre) : ne pas la réduire.
 
