@@ -72,8 +72,19 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
   fusionMax: 3,                 // 0..FUSION_LIMITE(6) ; 0 = jamais de fusion
   noms: { P: "Papa", M: "Maman" }, // noms affichés (30 car. max, vide → défaut)
   afficher: { P: true, M: true }, // colonnes affichées (calendrier + PDF), au moins une ; sans effet sur le calcul
+  typeAnnee: "calendaire",      // "calendaire" | "scolaire" ; réglé par le planning 1, imposé au planning 2
 }
 ```
+
+- **Année calendaire ou scolaire** : `annee` (entier) désigne l'année
+  calendaire N ou l'année scolaire N-N+1 (1/09/N → 31/08/N+1) selon
+  `typeAnnee`. Helpers : `G.bornes(t, annee)` → `{du, au}`,
+  `G.libelleAnnee(t, annee)` → `"2027"` / `"2027-2028"`, `G.ordreMois(t)`
+  (ordre d'affichage), `G.annees(t)` (années proposées : `ANNEES` ou
+  `ANNEES_SCOLAIRES`). Dans l'éditeur, `type()` = type du planning 1 et
+  `aligner()` le recopie dans le planning 2 (import, changement) ;
+  `impression.contenu` l'impose aussi. Ne jamais supposer janvier → décembre :
+  passer par ces helpers (`total.mois` reste indexé 0..11 par mois civil).
 
 - `jour` ∈ `JOURS` (minuscules, lundi…dimanche) ; `heure` normalisée
   `"18h"`, `"18h30"` (`heureNorm`, accepte `9:15`, `18`…) ; `compte` ∈
@@ -143,7 +154,8 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
 9. **Courtes** : après fusion, suites < `COURT_MIN` (3) jours → `court: true`.
 
 Référence de non-régression (réglages par défaut, 2027, données intégrées) :
-`total.P = 167`, `total.M = 198`, 3 fusions ; exemples chiffrés dans
+`total.P = 167`, `total.M = 198`, 3 fusions ; année scolaire 2027-2028 :
+`189 / 177`, 4 fusions (mêmes jours que 2027 + 2028 calendaires) ; exemples chiffrés dans
 `CONTRAINTES.md` (hiver 2027 zone C, été 2027 fusionné, férié 25/12/2027).
 
 ## Données externes (data.gouv.fr)
@@ -153,7 +165,9 @@ Référence de non-régression (réglages par défaut, 2027, données intégrée
   `lireCalendrierOfficiel` : dates UTC +12 h pour tomber sur le jour de
   Paris ; `end_date` = jour de reprise (donc `au = fin - 1`) ; on ignore
   `population` « enseignants » et les « pont » ; un été sans fin → 31 août.
-  `annees` = années ≥ année en cours couvertes avec 70 j de marge.
+  `annees` = années ≥ année en cours couvertes avec 70 j de marge ;
+  `anneesScolaires` = années scolaires ≥ celle en cours (`ANNEE_SCOLAIRE_MIN`),
+  70 j de marge avant le 1er septembre (d'où la requête depuis `ANNEE_MIN - 2`).
 - **Fériés** : `https://calendrier.api.gouv.fr/jours-feries/metropole.json`
   (`{ "AAAA-MM-JJ": "nom" }`) ; au-delà des années publiées → `feriesCalcules`
   (Pâques, Meeus).
@@ -182,7 +196,7 @@ Référence de non-régression (réglages par défaut, 2027, données intégrée
   compté. Rouge = période courte, hachuré = fusionné, « • » = différent entre
   plannings 1 et 2.
 - Exports : PDF (`Impression.documentPDF` → `versJsPDF`, fichier
-  `garde_<année>.pdf`), ICS (dialogue planning/parent/année →
+  `garde_<année>.pdf`, `<année>` = `libelleAnnee`), ICS (dialogue planning/parent/année →
   `garde_<nom du parent sans accents>_<année>.ics`, via `fichierNom`), JSON.
 
 ## PDF (impression.js)

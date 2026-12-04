@@ -39,6 +39,7 @@
     fusionMax: 3,                 // période de fusionMax jours ou moins rendue à l'autre parent (0 : jamais)
     noms: { P: "Papa", M: "Maman" }, // noms affichés des parents de ce planning (codes "P" / "M")
     afficher: { P: true, M: true }, // colonnes Papa / Maman affichées (calendrier et PDF ; sans effet sur le calcul)
+    typeAnnee: "calendaire",      // période des calculs : "calendaire" (1er janvier) ou "scolaire" (1er septembre) ; réglée par le planning 1
   };
 
   // ---------- Dates : un jour = nombre de jours depuis le 1970-01-01 (UTC) ----------
@@ -91,6 +92,7 @@
     C: zone(["2027-02-06", "2027-02-21"], ["2027-04-03", "2027-04-18"], ["2028-02-12", "2028-02-27"], ["2028-04-15", "2028-05-01"]),
   };
   let ANNEES = [2027, 2028];
+  let ANNEES_SCOLAIRES = [2027]; // année scolaire N = du 1er septembre N au 31 août N+1 (Toussaint 2026 non intégrée)
   let CALENDRIER_CONNU_JUSQUA = "2028-08-31";
   let SOURCE_VACANCES = { type: "integre", date: null }; // "integre" ou "data.gouv" (date de téléchargement)
 
@@ -111,9 +113,11 @@
    * Paris) : +12 h donne le bon jour quel que soit le décalage. end_date est le
    * jour de la reprise. Les ponts (Ascension) et les dates des enseignants sont
    * ignorés ; un été dont seul le début est publié est arrêté au 31 août.
-   * annees : années (>= anneeMin) couvertes, marge de 70 jours avant le 1er janvier.
+   * annees : années (>= anneeMin) couvertes, marge de 70 jours avant le 1er janvier ;
+   * anneesScolaires : années scolaires (débutant en anneeScolaireMin ou après ;
+   * par défaut anneeMin - 1) couvertes, marge de 70 jours avant le 1er septembre.
    */
-  function lireCalendrierOfficiel(lignes, anneeMin) {
+  function lireCalendrierOfficiel(lignes, anneeMin, anneeScolaireMin) {
     if (!Array.isArray(lignes)) return null;
     const NOMS = [[/toussaint/i, "Toussaint"], [/no[eë]l/i, "Noël"], [/hiver/i, "Hiver"],
       [/printemps/i, "Printemps"], [/[ée]t[ée]/i, "Été"]];
@@ -146,14 +150,19 @@
       if (premier <= versJour(`${y}-01-01`) - 70) annees.push(y);
     }
     if (!annees.length) return null;
-    return { vacances, annees, connuJusqua };
+    const anneesScolaires = [];
+    const minScolaire = anneeScolaireMin == null ? (anneeMin || 0) - 1 : anneeScolaireMin;
+    for (let y = Math.max(minScolaire, +versIso(premier).slice(0, 4)); versJour(`${y}-09-01`) <= versJour(connuJusqua); y++) {
+      if (premier <= versJour(`${y}-09-01`) - 70) anneesScolaires.push(y);
+    }
+    return { vacances, annees, anneesScolaires, connuJusqua };
   }
 
   /** Remplace le calendrier intégré par celui de data.gouv.fr. Renvoie false si les données sont inutilisables. */
-  function chargerVacances(lignes, date, anneeMin) {
-    const c = lireCalendrierOfficiel(lignes, anneeMin);
+  function chargerVacances(lignes, date, anneeMin, anneeScolaireMin) {
+    const c = lireCalendrierOfficiel(lignes, anneeMin, anneeScolaireMin);
     if (!c) return false;
-    VACANCES = c.vacances; ANNEES = c.annees; CALENDRIER_CONNU_JUSQUA = c.connuJusqua;
+    VACANCES = c.vacances; ANNEES = c.annees; ANNEES_SCOLAIRES = c.anneesScolaires; CALENDRIER_CONNU_JUSQUA = c.connuJusqua;
     SOURCE_VACANCES = { type: "data.gouv", date: date || null };
     return true;
   }
@@ -233,6 +242,22 @@
   /** Parents dont la colonne est affichée, dans l'ordre Papa, Maman : ["P", "M"], ["P"] ou ["M"]. */
   const colonnes = (p) => { const a = afficher(p && p.afficher); return ["P", "M"].filter((x) => a[x]); };
 
+  // ---------- Année calendaire ou scolaire ----------
+  // L'année N est soit l'année calendaire (1er janvier N - 31 décembre N), soit
+  // l'année scolaire N-N+1 (1er septembre N - 31 août N+1). Le réglage est porté
+  // par le planning 1 (typeAnnee) ; l'éditeur l'impose au planning 2.
+
+  const typeAnnee = (t) => (t === "scolaire" ? "scolaire" : "calendaire");
+  /** Premier et dernier jour (iso) de l'année `annee` (calendaire ou scolaire). */
+  const bornes = (t, annee) => (typeAnnee(t) === "scolaire"
+    ? { du: `${annee}-09-01`, au: `${annee + 1}-08-31` } : { du: `${annee}-01-01`, au: `${annee}-12-31` });
+  /** "2027" ou "2027-2028". */
+  const libelleAnnee = (t, annee) => (typeAnnee(t) === "scolaire" ? `${annee}-${annee + 1}` : String(annee));
+  /** Mois (0..11) dans l'ordre d'affichage : janvier à décembre, ou septembre à août. */
+  const ordreMois = (t) => (typeAnnee(t) === "scolaire" ? [8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7] : MOIS.map((_, k) => k));
+  /** Années proposées (n° de l'année calendaire, ou de l'année de début de l'année scolaire). */
+  const annees = (t) => (typeAnnee(t) === "scolaire" ? ANNEES_SCOLAIRES : ANNEES);
+
   function normaliser(p) {
     p = p || {};
     const d = PLANNING_DEFAUT;
@@ -256,6 +281,7 @@
       fusionMax: fusionMax(p),
       noms: normaliserNoms(p.noms),
       afficher: afficher(p.afficher),
+      typeAnnee: typeAnnee(p.typeAnnee),
     };
   }
 
@@ -273,6 +299,7 @@
         "(année du début des vacances).",
       ...(p.fusionMax ? [`Une période de ${p.fusionMax} jour${p.fusionMax > 1 ? "s" : ""} ou moins chez un parent, entre deux périodes de l'autre, ` +
         "est rendue à l'autre parent (les deux échanges qui l'encadrent sont supprimés)."] : []),
+      ...(p.typeAnnee === "scolaire" ? ["Année scolaire : calendrier et totaux du 1er septembre au 31 août."] : []),
       p.hors.compte === p.vacances.compte
         ? `Le jour d'échange compte ${compte(p.hors)}. Un échange un jour férié est reporté au lendemain.`
         : `Le jour d'échange compte ${compte(p.hors)} hors vacances, ${compte(p.vacances)} en vacances. ` +
@@ -283,8 +310,9 @@
   // ---------- Calcul ----------
 
   /**
-   * Planning de l'année `annee` selon la configuration `p`.
-   * Renvoie { annee, jours: [{iso, js, quantieme, mois, parent, echange, ferie}],
+   * Planning de l'année `annee` (calendaire, ou scolaire `annee`-`annee+1`
+   * selon p.typeAnnee) selon la configuration `p`.
+   * Renvoie { annee, typeAnnee, libelle, du, au, jours: [{iso, js, quantieme, mois, parent, echange, ferie}],
    *           total: {P, M, ecart, mois}, blocs, courtes, incomplet }.
    * `courtes` : périodes de moins de COURT_MIN jours comptés chez un même
    * parent ({parent, du, au, jours}) ; les jours concernés ont `court: true`.
@@ -295,11 +323,11 @@
    */
   function calculer(p, annee) {
     p = normaliser(p);
-    const debut = versJour(`${annee}-01-01`), fin = versJour(`${annee}-12-31`);
+    const lim = bornes(p.typeAnnee, annee), debut = versJour(lim.du), fin = versJour(lim.au);
     const de = debut - 70, a = fin + 70; // marge : vacances et semaines à cheval sur l'année
 
     const feries = new Map();
-    for (const y of [annee - 1, annee, annee + 1]) for (const f of feriesFrance(y)) feries.set(versJour(f.date), f.nom);
+    for (let y = +versIso(de).slice(0, 4); y <= +versIso(a).slice(0, 4); y++) for (const f of feriesFrance(y)) feries.set(versJour(f.date), f.nom);
     const reporter = (j) => { while (feries.has(j)) j++; return j; }; // férié : reporté au lendemain
 
     const regle = (r) => ({ jour: JOURS.indexOf(r.jour), min: minutes(r.heure), heure: r.heure, compte: r.compte });
@@ -439,16 +467,16 @@
       .filter((b) => b.fin > debut * 1440 && b.debut < (fin + 1) * 1440)
       .map((b) => Object.assign({}, b, { du: fmt(b.debut), au: fmt(b.fin) }));
 
-    return { annee, jours, total, blocs: blocsAnnee, courtes, fusions, incomplet: fin > versJour(CALENDRIER_CONNU_JUSQUA) };
+    return { annee, typeAnnee: p.typeAnnee, libelle: libelleAnnee(p.typeAnnee, annee), du: lim.du, au: lim.au, jours, total, blocs: blocsAnnee, courtes, fusions, incomplet: fin > versJour(CALENDRIER_CONNU_JUSQUA) };
   }
 
-  /** Jours (iso) de vacances de la zone z pendant l'année. */
-  function joursVacances(z, annee) {
-    const out = new Map();
+  /** Jours (iso) de vacances de la zone z pendant l'année (calendaire par défaut, ou scolaire). */
+  function joursVacances(z, annee, t) {
+    const out = new Map(), b = bornes(t, annee);
     for (const v of VACANCES[z]) {
       for (let j = versJour(v.du); j <= versJour(v.au); j++) {
         const iso = versIso(j);
-        if (iso.startsWith(String(annee))) out.set(iso, v.nom);
+        if (iso >= b.du && iso <= b.au) out.set(iso, v.nom);
       }
     }
     return out;
@@ -459,8 +487,9 @@
   /**
    * Périodes de garde du parent ("P" ou "M") pendant l'année, d'un échange au
    * suivant : [{ du: {iso, min}, au: {iso, min} }] (min = minutes depuis minuit,
-   * heure de Paris). Les périodes à cheval sur l'année sont coupées au 1er
-   * janvier 0h et au 1er janvier suivant 0h.
+   * heure de Paris). Les périodes à cheval sur l'année sont coupées à 0h le
+   * premier jour de l'année (1er janvier, ou 1er septembre en année scolaire)
+   * et le premier jour de l'année suivante.
    */
   function periodes(p, annee, parent) {
     const jours = calculer(p, annee).jours, out = [];
@@ -498,7 +527,7 @@
     const nom = p.noms[parent], uidBase = `${parent}-${p.nom}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const lignes = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//garde-alternee//planning//FR", "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH", `X-WR-CALNAME:${texte(`Garde ${nom} ${annee}`)}`, "X-WR-TIMEZONE:Europe/Paris",
+      "METHOD:PUBLISH", `X-WR-CALNAME:${texte(`Garde ${nom} ${libelleAnnee(p.typeAnnee, annee)}`)}`, "X-WR-TIMEZONE:Europe/Paris",
       "BEGIN:VTIMEZONE", "TZID:Europe/Paris",
       "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST",
       "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
@@ -521,13 +550,14 @@
   const api = {
     JOURS, MOIS, ZONES, NOM, PLANNING_DEFAUT, COURT_MIN, FUSION_LIMITE,
     versJour, versIso, jourSemaine, semaineIso, heureNorm, feriesFrance, feriesCalcules, urlFeries, chargerFeries,
-    normaliser, colonnes, texteRegles, calculer, joursVacances, periodes, icalendar,
+    normaliser, colonnes, typeAnnee, bornes, libelleAnnee, ordreMois, annees, texteRegles, calculer, joursVacances, periodes, icalendar,
     urlCalendrierOfficiel, lireCalendrierOfficiel, chargerVacances,
   };
   // calendrier scolaire : remplaçable par chargerVacances, donc lu à chaque accès
   Object.defineProperties(api, {
     VACANCES: { get: () => VACANCES, enumerable: true },
     ANNEES: { get: () => ANNEES, enumerable: true },
+    ANNEES_SCOLAIRES: { get: () => ANNEES_SCOLAIRES, enumerable: true },
     CALENDRIER_CONNU_JUSQUA: { get: () => CALENDRIER_CONNU_JUSQUA, enumerable: true },
     SOURCE_VACANCES: { get: () => SOURCE_VACANCES, enumerable: true },
     SOURCE_FERIES: { get: () => SOURCE_FERIES, enumerable: true },

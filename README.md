@@ -13,6 +13,9 @@ GitHub Pages).
 - **Planning 1** : les noms des parents (à la place de « Papa » et
   « Maman »), les règles du planning, et les colonnes (Papa, Maman ou
   les deux) affichées pour ce planning dans le calendrier et le PDF.
+  Le réglage « Année » choisit une année **calendaire** (janvier à décembre)
+  ou **scolaire** (septembre à août, ex. 2027-2028) pour le calendrier, les
+  totaux et les exports ; il vaut pour les deux plannings.
 - **Planning 2** (facultatif) : une variante ou le planning de deux autres
   personnes (avec leurs propres noms), réglé de la même façon et
   affichée à côté du planning 1 dans le calendrier (jours différents marqués
@@ -27,7 +30,8 @@ GitHub Pages).
 - **Exporter l'agenda (ICS)…** : choisir le planning (1 ou 2), le parent et
   l'année ; télécharge `garde_<nom du parent>_<année>.ics`, avec un événement
   « Enfants chez … » par période de garde, d'un échange au suivant (heure de
-  Paris). Les périodes à cheval sur deux années sont coupées au 1er janvier.
+  Paris). Les périodes à cheval sur deux années sont coupées au 1er janvier
+  (au 1er septembre en année scolaire).
 - **Exporter le JSON / Ouvrir…** : sauvegarder ou recharger la configuration
   (`garde_<année>.json`). Les réglages sont aussi gardés dans le navigateur ;
   « Remettre à zéro » les efface.

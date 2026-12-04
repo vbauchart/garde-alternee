@@ -21,6 +21,7 @@ calendrier pour comparer.
 | Fusion des périodes courtes | nombre de jours, de 0 (jamais) à 6 | 3 |
 | Noms des parents | texte libre (30 caractères au plus) | Papa, Maman |
 | Colonnes affichées | Papa et/ou Maman (au moins une) ; affichage seul, sans effet sur le calcul | les deux |
+| Année | calendaire (1er janvier - 31 décembre) ou scolaire (1er septembre - 31 août) ; réglée dans le planning 1, commune aux deux | calendaire |
 
 Maman a toujours l'inverse de Papa. Les années impaires, le partage des
 vacances est inversé.
@@ -29,6 +30,27 @@ Les noms « Papa » et « Maman » sont modifiables **pour chaque planning**
 (encadré « Parents ») : le planning 2 peut concerner deux autres personnes.
 Ils remplacent ces mots partout (calendrier, PDF, agenda). Les règles
 restent exprimées pour le 1ᵉʳ parent (« Papa »).
+
+## Année calendaire ou scolaire
+
+Le réglage « Année » du planning 1 fixe la période de tous les calculs et
+affichages : calendrier (12 mois de janvier à décembre, ou de septembre à
+août), totaux, alertes, fusions listées, PDF (« septembre à février » /
+« mars à août »), agenda ICS (périodes coupées au 1er septembre) et noms des
+fichiers exportés (`garde_2027-2028.pdf`). Il est commun aux deux plannings :
+grisé dans le planning 2, qui suit le planning 1.
+
+- L'année scolaire **2027-2028** va du mer. 1/09/2027 au jeu. 31/08/2028.
+- Les règles ne changent pas : un jour donné a le même parent en année
+  calendaire et en année scolaire. Seule la période comptée change.
+- La parité des vacances reste celle de l'année de **début** des vacances :
+  en 2027-2028, Toussaint et Noël 2027 sont des vacances d'année impaire,
+  hiver, printemps et été 2028 d'année paire.
+- Années scolaires proposées : à partir de l'année scolaire en cours, tant
+  que le calendrier scolaire est connu au 1er septembre (calendrier intégré :
+  2027-2028 seulement).
+- Exemple (réglages par défaut, zone C, 2027-2028) : Papa 189 jours,
+  Maman 177.
 
 ## Définitions
 
