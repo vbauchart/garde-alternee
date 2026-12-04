@@ -215,7 +215,26 @@ Référence de non-régression (réglages par défaut, 2027, données intégrée
 
 ## Tests / vérification
 
-Pas de suite de tests ni de package.json : vérifier avec node.
+Tests unitaires avec le lanceur intégré de node (`node:test`, aucune
+dépendance, pas de package.json) : **`node --test`** à la racine (≈ 1,5 s).
+
+| Fichier | Contenu |
+|---|---|
+| `tests/core.test.js` | dates, heures, fériés calculés, `normaliser`, année scolaire, exemples chiffrés de `CONTRAINTES.md`, cas limites (fin de bloc le jour de la reprise, seuil des périodes courtes, ordre des fusions) |
+| `tests/invariants.test.js` | propriétés vraies pour ~140 combinaisons de réglages × 2 ans : totaux, continuité des échanges, pas d'échange un férié, plus de période ≤ `fusionMax`, `courtes` exactes, blocs alternés, année scolaire = années calendaires |
+| `tests/donnees.test.js` | `lireCalendrierOfficiel` (API simulée), `chargerVacances`, `chargerFeries`, report sur fériés consécutifs. **Modifie l'état global** : fichier séparé (un processus par fichier) |
+| `tests/ics.test.js` | `periodes` (partition de l'année), `icalendar` (CRLF, 75 octets, UID stables, échappement) |
+| `tests/impression.test.js` | `documentPDF` (ordre des mois, une ligne par jour, repère 0..1), `texteWinAnsi` |
+
+- Tests en node avec les **données intégrées** (vacances `VACANCES`, fériés
+  calculés) : résultats déterministes. Une mise à jour de `VACANCES` peut
+  changer les valeurs de référence : les recalculer et vérifier l'écart.
+- Une évolution volontaire d'une règle doit faire échouer des tests : mettre
+  à jour les valeurs attendues **et** `CONTRAINTES.md` dans le même commit.
+- La marge de ±70 jours n'a aucun effet observable avec les données
+  actuelles (aucun test ne la couvre) : ne pas la réduire.
+
+Vérifications rapides :
 
 ```bash
 node -e 'const G=require("./outil/core.js"); const r=G.calculer({},2027); console.log(r.total, r.fusions)'

@@ -45,10 +45,13 @@ outil/core.js           Calcul du planning par les règles + calendrier scolaire
 outil/impression.js     Mise en page du PDF
 outil/jspdf.umd.min.js  Bibliothèque jsPDF
 CONTRAINTES.md          Règles du planning
+tests/                  Tests unitaires (node --test)
 ```
 
-`core.js` et `impression.js` fonctionnent aussi avec node (tests) :
+`core.js` et `impression.js` fonctionnent aussi avec node. Tests unitaires
+(dossier `tests/`, node 18 ou plus, aucune dépendance) :
 
 ```bash
+node --test
 node -e 'const G = require("./outil/core.js"); console.log(G.calculer({}, 2027).total)'
 ```
