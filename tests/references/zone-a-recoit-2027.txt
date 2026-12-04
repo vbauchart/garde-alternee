@@ -1,0 +1,414 @@
+# zone A, jour compté à celui qui reçoit, partage inversé, sans fusion
+# 2027 (calendaire)
+réglages {"nom":"Planning 1","zone":"A","hors":{"jour":"vendredi","heure":"9h30","compte":"recoit"},"vacances":{"jour":"dimanche","heure":"17h","compte":"recoit"},"semainesPapa":"impaires","petitesVacancesPapa":2,"etePapa":"2-4","fusionMax":0,"noms":{"P":"Léa","M":"Tom"},"afficher":{"P":true,"M":true},"typeAnnee":"calendaire"}
+
+## Règles
+- Hors vacances : échange le vendredi à 9h30 ; Léa a les semaines impaires, Tom les semaines paires (n° ISO de la semaine de l'échange).
+- Vacances (zone A) : échange le dimanche à 17h ; petites vacances : Léa a la 2e semaine les années paires, la 1re les années impaires ; été : Léa a les quinzaines 2 et 4 les années paires, 1 et 3 les années impaires (année du début des vacances).
+- Le jour d'échange compte au parent qui les reçoit. Un échange un jour férié est reporté au lendemain.
+
+## Totaux
+Léa 190, Tom 175, écart 15
+Janvier    P 21  M 10
+Février    P 14  M 14
+Mars       P 14  M 17
+Avril      P 15  M 15
+Mai        P 17  M 14
+Juin       P 16  M 14
+Juillet    P 15  M 16
+Août       P 15  M 16
+Septembre  P 14  M 16
+Octobre    P 21  M 10
+Novembre   P 12  M 18
+Décembre   P 16  M 15
+
+## Blocs de vacances
+Noël 2026 n°2 : P, dim 2026-12-27 17h -> dim 2027-01-03 17h
+Hiver 2027 n°1 : P, dim 2027-02-14 17h -> dim 2027-02-21 17h
+Hiver 2027 n°2 : M, dim 2027-02-21 17h -> dim 2027-02-28 17h
+Printemps 2027 n°1 : P, dim 2027-04-11 17h -> dim 2027-04-18 17h
+Printemps 2027 n°2 : M, dim 2027-04-18 17h -> dim 2027-04-25 17h
+Été 2027 n°1 (été) : P, dim 2027-07-04 17h -> dim 2027-07-18 17h
+Été 2027 n°2 (été) : M, dim 2027-07-18 17h -> dim 2027-08-01 17h
+Été 2027 n°3 (été) : P, dim 2027-08-01 17h -> lun 2027-08-16 17h
+Été 2027 n°4 (été) : M, lun 2027-08-16 17h -> dim 2027-08-29 17h
+Toussaint 2027 n°1 : P, dim 2027-10-24 17h -> dim 2027-10-31 17h
+Toussaint 2027 n°2 : M, dim 2027-10-31 17h -> dim 2027-11-07 17h
+Noël 2027 n°1 : P, dim 2027-12-19 17h -> dim 2027-12-26 17h
+Noël 2027 n°2 : M, dim 2027-12-26 17h -> dim 2028-01-02 17h
+
+## Fusions
+
+## Périodes courtes
+2027-02-12 -> 2027-02-13 : 2 j chez M
+2027-04-09 -> 2027-04-10 : 2 j chez M
+2027-07-02 -> 2027-07-03 : 2 j chez M
+2027-10-22 -> 2027-10-23 : 2 j chez M
+2027-12-17 -> 2027-12-18 : 2 j chez M
+
+## Jours
+2027-01-01 ven P  férié : Jour de l'an
+2027-01-02 sam P
+2027-01-03 dim P
+2027-01-04 lun P
+2027-01-05 mar P
+2027-01-06 mer P
+2027-01-07 jeu P
+2027-01-08 ven P
+2027-01-09 sam P
+2027-01-10 dim P
+2027-01-11 lun P
+2027-01-12 mar P
+2027-01-13 mer P
+2027-01-14 jeu P
+2027-01-15 ven M  échange P->M 9h30 (recoit)
+2027-01-16 sam M
+2027-01-17 dim M
+2027-01-18 lun M
+2027-01-19 mar M
+2027-01-20 mer M
+2027-01-21 jeu M
+2027-01-22 ven P  échange M->P 9h30 (recoit)
+2027-01-23 sam P
+2027-01-24 dim P
+2027-01-25 lun P
+2027-01-26 mar P
+2027-01-27 mer P
+2027-01-28 jeu P
+2027-01-29 ven M  échange P->M 9h30 (recoit)
+2027-01-30 sam M
+2027-01-31 dim M
+2027-02-01 lun M
+2027-02-02 mar M
+2027-02-03 mer M
+2027-02-04 jeu M
+2027-02-05 ven P  échange M->P 9h30 (recoit)
+2027-02-06 sam P
+2027-02-07 dim P
+2027-02-08 lun P
+2027-02-09 mar P
+2027-02-10 mer P
+2027-02-11 jeu P
+2027-02-12 ven M  échange P->M 9h30 (recoit)  court
+2027-02-13 sam M  court
+2027-02-14 dim P  échange M->P 17h (recoit)
+2027-02-15 lun P
+2027-02-16 mar P
+2027-02-17 mer P
+2027-02-18 jeu P
+2027-02-19 ven P
+2027-02-20 sam P
+2027-02-21 dim M  échange P->M 17h (recoit)
+2027-02-22 lun M
+2027-02-23 mar M
+2027-02-24 mer M
+2027-02-25 jeu M
+2027-02-26 ven M
+2027-02-27 sam M
+2027-02-28 dim M
+2027-03-01 lun M
+2027-03-02 mar M
+2027-03-03 mer M
+2027-03-04 jeu M
+2027-03-05 ven P  échange M->P 9h30 (recoit)
+2027-03-06 sam P
+2027-03-07 dim P
+2027-03-08 lun P
+2027-03-09 mar P
+2027-03-10 mer P
+2027-03-11 jeu P
+2027-03-12 ven M  échange P->M 9h30 (recoit)
+2027-03-13 sam M
+2027-03-14 dim M
+2027-03-15 lun M
+2027-03-16 mar M
+2027-03-17 mer M
+2027-03-18 jeu M
+2027-03-19 ven P  échange M->P 9h30 (recoit)
+2027-03-20 sam P
+2027-03-21 dim P
+2027-03-22 lun P
+2027-03-23 mar P
+2027-03-24 mer P
+2027-03-25 jeu P
+2027-03-26 ven M  échange P->M 9h30 (recoit)
+2027-03-27 sam M
+2027-03-28 dim M
+2027-03-29 lun M  férié : Lundi de Pâques
+2027-03-30 mar M
+2027-03-31 mer M
+2027-04-01 jeu M
+2027-04-02 ven P  échange M->P 9h30 (recoit)
+2027-04-03 sam P
+2027-04-04 dim P
+2027-04-05 lun P
+2027-04-06 mar P
+2027-04-07 mer P
+2027-04-08 jeu P
+2027-04-09 ven M  échange P->M 9h30 (recoit)  court
+2027-04-10 sam M  court
+2027-04-11 dim P  échange M->P 17h (recoit)
+2027-04-12 lun P
+2027-04-13 mar P
+2027-04-14 mer P
+2027-04-15 jeu P
+2027-04-16 ven P
+2027-04-17 sam P
+2027-04-18 dim M  échange P->M 17h (recoit)
+2027-04-19 lun M
+2027-04-20 mar M
+2027-04-21 mer M
+2027-04-22 jeu M
+2027-04-23 ven M
+2027-04-24 sam M
+2027-04-25 dim M
+2027-04-26 lun M
+2027-04-27 mar M
+2027-04-28 mer M
+2027-04-29 jeu M
+2027-04-30 ven P  échange M->P 9h30 (recoit)
+2027-05-01 sam P  férié : Fête du Travail
+2027-05-02 dim P
+2027-05-03 lun P
+2027-05-04 mar P
+2027-05-05 mer P
+2027-05-06 jeu P  férié : Ascension
+2027-05-07 ven M  échange P->M 9h30 (recoit)
+2027-05-08 sam M  férié : Victoire 1945
+2027-05-09 dim M
+2027-05-10 lun M
+2027-05-11 mar M
+2027-05-12 mer M
+2027-05-13 jeu M
+2027-05-14 ven P  échange M->P 9h30 (recoit)
+2027-05-15 sam P
+2027-05-16 dim P
+2027-05-17 lun P  férié : Lundi de Pentecôte
+2027-05-18 mar P
+2027-05-19 mer P
+2027-05-20 jeu P
+2027-05-21 ven M  échange P->M 9h30 (recoit)
+2027-05-22 sam M
+2027-05-23 dim M
+2027-05-24 lun M
+2027-05-25 mar M
+2027-05-26 mer M
+2027-05-27 jeu M
+2027-05-28 ven P  échange M->P 9h30 (recoit)
+2027-05-29 sam P
+2027-05-30 dim P
+2027-05-31 lun P
+2027-06-01 mar P
+2027-06-02 mer P
+2027-06-03 jeu P
+2027-06-04 ven M  échange P->M 9h30 (recoit)
+2027-06-05 sam M
+2027-06-06 dim M
+2027-06-07 lun M
+2027-06-08 mar M
+2027-06-09 mer M
+2027-06-10 jeu M
+2027-06-11 ven P  échange M->P 9h30 (recoit)
+2027-06-12 sam P
+2027-06-13 dim P
+2027-06-14 lun P
+2027-06-15 mar P
+2027-06-16 mer P
+2027-06-17 jeu P
+2027-06-18 ven M  échange P->M 9h30 (recoit)
+2027-06-19 sam M
+2027-06-20 dim M
+2027-06-21 lun M
+2027-06-22 mar M
+2027-06-23 mer M
+2027-06-24 jeu M
+2027-06-25 ven P  échange M->P 9h30 (recoit)
+2027-06-26 sam P
+2027-06-27 dim P
+2027-06-28 lun P
+2027-06-29 mar P
+2027-06-30 mer P
+2027-07-01 jeu P
+2027-07-02 ven M  échange P->M 9h30 (recoit)  court
+2027-07-03 sam M  court
+2027-07-04 dim P  échange M->P 17h (recoit)
+2027-07-05 lun P
+2027-07-06 mar P
+2027-07-07 mer P
+2027-07-08 jeu P
+2027-07-09 ven P
+2027-07-10 sam P
+2027-07-11 dim P
+2027-07-12 lun P
+2027-07-13 mar P
+2027-07-14 mer P  férié : Fête nationale
+2027-07-15 jeu P
+2027-07-16 ven P
+2027-07-17 sam P
+2027-07-18 dim M  échange P->M 17h (recoit)
+2027-07-19 lun M
+2027-07-20 mar M
+2027-07-21 mer M
+2027-07-22 jeu M
+2027-07-23 ven M
+2027-07-24 sam M
+2027-07-25 dim M
+2027-07-26 lun M
+2027-07-27 mar M
+2027-07-28 mer M
+2027-07-29 jeu M
+2027-07-30 ven M
+2027-07-31 sam M
+2027-08-01 dim P  échange M->P 17h (recoit)
+2027-08-02 lun P
+2027-08-03 mar P
+2027-08-04 mer P
+2027-08-05 jeu P
+2027-08-06 ven P
+2027-08-07 sam P
+2027-08-08 dim P
+2027-08-09 lun P
+2027-08-10 mar P
+2027-08-11 mer P
+2027-08-12 jeu P
+2027-08-13 ven P
+2027-08-14 sam P
+2027-08-15 dim P  férié : Assomption
+2027-08-16 lun M  échange P->M 17h (recoit)
+2027-08-17 mar M
+2027-08-18 mer M
+2027-08-19 jeu M
+2027-08-20 ven M
+2027-08-21 sam M
+2027-08-22 dim M
+2027-08-23 lun M
+2027-08-24 mar M
+2027-08-25 mer M
+2027-08-26 jeu M
+2027-08-27 ven M
+2027-08-28 sam M
+2027-08-29 dim M
+2027-08-30 lun M
+2027-08-31 mar M
+2027-09-01 mer M
+2027-09-02 jeu M
+2027-09-03 ven P  échange M->P 9h30 (recoit)
+2027-09-04 sam P
+2027-09-05 dim P
+2027-09-06 lun P
+2027-09-07 mar P
+2027-09-08 mer P
+2027-09-09 jeu P
+2027-09-10 ven M  échange P->M 9h30 (recoit)
+2027-09-11 sam M
+2027-09-12 dim M
+2027-09-13 lun M
+2027-09-14 mar M
+2027-09-15 mer M
+2027-09-16 jeu M
+2027-09-17 ven P  échange M->P 9h30 (recoit)
+2027-09-18 sam P
+2027-09-19 dim P
+2027-09-20 lun P
+2027-09-21 mar P
+2027-09-22 mer P
+2027-09-23 jeu P
+2027-09-24 ven M  échange P->M 9h30 (recoit)
+2027-09-25 sam M
+2027-09-26 dim M
+2027-09-27 lun M
+2027-09-28 mar M
+2027-09-29 mer M
+2027-09-30 jeu M
+2027-10-01 ven P  échange M->P 9h30 (recoit)
+2027-10-02 sam P
+2027-10-03 dim P
+2027-10-04 lun P
+2027-10-05 mar P
+2027-10-06 mer P
+2027-10-07 jeu P
+2027-10-08 ven M  échange P->M 9h30 (recoit)
+2027-10-09 sam M
+2027-10-10 dim M
+2027-10-11 lun M
+2027-10-12 mar M
+2027-10-13 mer M
+2027-10-14 jeu M
+2027-10-15 ven P  échange M->P 9h30 (recoit)
+2027-10-16 sam P
+2027-10-17 dim P
+2027-10-18 lun P
+2027-10-19 mar P
+2027-10-20 mer P
+2027-10-21 jeu P
+2027-10-22 ven M  échange P->M 9h30 (recoit)  court
+2027-10-23 sam M  court
+2027-10-24 dim P  échange M->P 17h (recoit)
+2027-10-25 lun P
+2027-10-26 mar P
+2027-10-27 mer P
+2027-10-28 jeu P
+2027-10-29 ven P
+2027-10-30 sam P
+2027-10-31 dim M  échange P->M 17h (recoit)
+2027-11-01 lun M  férié : Toussaint
+2027-11-02 mar M
+2027-11-03 mer M
+2027-11-04 jeu M
+2027-11-05 ven M
+2027-11-06 sam M
+2027-11-07 dim M
+2027-11-08 lun M
+2027-11-09 mar M
+2027-11-10 mer M
+2027-11-11 jeu M  férié : Armistice
+2027-11-12 ven P  échange M->P 9h30 (recoit)
+2027-11-13 sam P
+2027-11-14 dim P
+2027-11-15 lun P
+2027-11-16 mar P
+2027-11-17 mer P
+2027-11-18 jeu P
+2027-11-19 ven M  échange P->M 9h30 (recoit)
+2027-11-20 sam M
+2027-11-21 dim M
+2027-11-22 lun M
+2027-11-23 mar M
+2027-11-24 mer M
+2027-11-25 jeu M
+2027-11-26 ven P  échange M->P 9h30 (recoit)
+2027-11-27 sam P
+2027-11-28 dim P
+2027-11-29 lun P
+2027-11-30 mar P
+2027-12-01 mer P
+2027-12-02 jeu P
+2027-12-03 ven M  échange P->M 9h30 (recoit)
+2027-12-04 sam M
+2027-12-05 dim M
+2027-12-06 lun M
+2027-12-07 mar M
+2027-12-08 mer M
+2027-12-09 jeu M
+2027-12-10 ven P  échange M->P 9h30 (recoit)
+2027-12-11 sam P
+2027-12-12 dim P
+2027-12-13 lun P
+2027-12-14 mar P
+2027-12-15 mer P
+2027-12-16 jeu P
+2027-12-17 ven M  échange P->M 9h30 (recoit)  court
+2027-12-18 sam M  court
+2027-12-19 dim P  échange M->P 17h (recoit)
+2027-12-20 lun P
+2027-12-21 mar P
+2027-12-22 mer P
+2027-12-23 jeu P
+2027-12-24 ven P
+2027-12-25 sam P  férié : Noël
+2027-12-26 dim M  échange P->M 17h (recoit)
+2027-12-27 lun M
+2027-12-28 mar M
+2027-12-29 mer M
+2027-12-30 jeu M
+2027-12-31 ven M

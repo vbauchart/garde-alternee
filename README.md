@@ -53,5 +53,6 @@ tests/                  Tests unitaires (node --test)
 
 ```bash
 node --test
+MAJ_REFERENCES=1 node --test tests/references.test.js   # après un changement voulu des résultats
 node -e 'const G = require("./outil/core.js"); console.log(G.calculer({}, 2027).total)'
 ```

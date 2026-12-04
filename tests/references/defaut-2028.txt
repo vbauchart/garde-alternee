@@ -1,0 +1,406 @@
+# réglages par défaut, année incomplète (calendrier connu jusqu'au 31/08/2028)
+# 2028 (calendaire), incomplète
+réglages {"nom":"Planning 1","zone":"C","hors":{"jour":"mercredi","heure":"18h","compte":"rend"},"vacances":{"jour":"samedi","heure":"18h","compte":"rend"},"semainesPapa":"paires","petitesVacancesPapa":1,"etePapa":"1-3","fusionMax":2,"noms":{"P":"Papa","M":"Maman"},"afficher":{"P":true,"M":true},"typeAnnee":"calendaire"}
+
+## Règles
+- Hors vacances : échange le mercredi à 18h ; Papa a les semaines paires, Maman les semaines impaires (n° ISO de la semaine de l'échange).
+- Vacances (zone C) : échange le samedi à 18h ; petites vacances : Papa a la 1re semaine les années paires, la 2e les années impaires ; été : Papa a les quinzaines 1 et 3 les années paires, 2 et 4 les années impaires (année du début des vacances).
+- Une période de 2 jours ou moins chez un parent, entre deux périodes de l'autre, est rendue à l'autre parent (les deux échanges qui l'encadrent sont supprimés).
+- Le jour d'échange compte au parent qui rend les enfants. Un échange un jour férié est reporté au lendemain.
+
+## Totaux
+Papa 190, Maman 176, écart 14
+Janvier    P 17  M 14
+Février    P 15  M 14
+Mars       P 15  M 16
+Avril      P 14  M 16
+Mai        P 14  M 17
+Juin       P 16  M 14
+Juillet    P 19  M 12
+Août       P 21  M 10
+Septembre  P 14  M 16
+Octobre    P 14  M 17
+Novembre   P 14  M 16
+Décembre   P 17  M 14
+
+## Blocs de vacances
+Noël 2027 n°2 : P, dim 2027-12-26 18h -> dim 2028-01-02 18h
+Hiver 2028 n°1 : P, sam 2028-02-12 18h -> sam 2028-02-19 18h
+Hiver 2028 n°2 : M, sam 2028-02-19 18h -> sam 2028-02-26 18h
+Printemps 2028 n°1 : P, sam 2028-04-15 18h -> sam 2028-04-22 18h
+Printemps 2028 n°2 : M, sam 2028-04-22 18h -> sam 2028-04-29 18h
+Été 2028 n°1 (été) : P, sam 2028-07-08 18h -> sam 2028-07-22 18h
+Été 2028 n°2 (été) : M, sam 2028-07-22 18h -> sam 2028-08-05 18h
+Été 2028 n°3 (été) : P, sam 2028-08-05 18h -> sam 2028-08-19 18h
+
+## Fusions
+
+## Périodes courtes
+
+## Jours
+2028-01-01 sam P  férié : Jour de l'an
+2028-01-02 dim P
+2028-01-03 lun P
+2028-01-04 mar P
+2028-01-05 mer P  échange P->M 18h (rend)
+2028-01-06 jeu M
+2028-01-07 ven M
+2028-01-08 sam M
+2028-01-09 dim M
+2028-01-10 lun M
+2028-01-11 mar M
+2028-01-12 mer M  échange M->P 18h (rend)
+2028-01-13 jeu P
+2028-01-14 ven P
+2028-01-15 sam P
+2028-01-16 dim P
+2028-01-17 lun P
+2028-01-18 mar P
+2028-01-19 mer P  échange P->M 18h (rend)
+2028-01-20 jeu M
+2028-01-21 ven M
+2028-01-22 sam M
+2028-01-23 dim M
+2028-01-24 lun M
+2028-01-25 mar M
+2028-01-26 mer M  échange M->P 18h (rend)
+2028-01-27 jeu P
+2028-01-28 ven P
+2028-01-29 sam P
+2028-01-30 dim P
+2028-01-31 lun P
+2028-02-01 mar P
+2028-02-02 mer P  échange P->M 18h (rend)
+2028-02-03 jeu M
+2028-02-04 ven M
+2028-02-05 sam M
+2028-02-06 dim M
+2028-02-07 lun M
+2028-02-08 mar M
+2028-02-09 mer M  échange M->P 18h (rend)
+2028-02-10 jeu P
+2028-02-11 ven P
+2028-02-12 sam P
+2028-02-13 dim P
+2028-02-14 lun P
+2028-02-15 mar P
+2028-02-16 mer P
+2028-02-17 jeu P
+2028-02-18 ven P
+2028-02-19 sam P  échange P->M 18h (rend)
+2028-02-20 dim M
+2028-02-21 lun M
+2028-02-22 mar M
+2028-02-23 mer M
+2028-02-24 jeu M
+2028-02-25 ven M
+2028-02-26 sam M  échange M->P 18h (rend)
+2028-02-27 dim P
+2028-02-28 lun P
+2028-02-29 mar P
+2028-03-01 mer P  échange P->M 18h (rend)
+2028-03-02 jeu M
+2028-03-03 ven M
+2028-03-04 sam M
+2028-03-05 dim M
+2028-03-06 lun M
+2028-03-07 mar M
+2028-03-08 mer M  échange M->P 18h (rend)
+2028-03-09 jeu P
+2028-03-10 ven P
+2028-03-11 sam P
+2028-03-12 dim P
+2028-03-13 lun P
+2028-03-14 mar P
+2028-03-15 mer P  échange P->M 18h (rend)
+2028-03-16 jeu M
+2028-03-17 ven M
+2028-03-18 sam M
+2028-03-19 dim M
+2028-03-20 lun M
+2028-03-21 mar M
+2028-03-22 mer M  échange M->P 18h (rend)
+2028-03-23 jeu P
+2028-03-24 ven P
+2028-03-25 sam P
+2028-03-26 dim P
+2028-03-27 lun P
+2028-03-28 mar P
+2028-03-29 mer P  échange P->M 18h (rend)
+2028-03-30 jeu M
+2028-03-31 ven M
+2028-04-01 sam M
+2028-04-02 dim M
+2028-04-03 lun M
+2028-04-04 mar M
+2028-04-05 mer M  échange M->P 18h (rend)
+2028-04-06 jeu P
+2028-04-07 ven P
+2028-04-08 sam P
+2028-04-09 dim P
+2028-04-10 lun P
+2028-04-11 mar P
+2028-04-12 mer P  échange P->M 18h (rend)
+2028-04-13 jeu M
+2028-04-14 ven M
+2028-04-15 sam M  échange M->P 18h (rend)
+2028-04-16 dim P
+2028-04-17 lun P  férié : Lundi de Pâques
+2028-04-18 mar P
+2028-04-19 mer P
+2028-04-20 jeu P
+2028-04-21 ven P
+2028-04-22 sam P  échange P->M 18h (rend)
+2028-04-23 dim M
+2028-04-24 lun M
+2028-04-25 mar M
+2028-04-26 mer M
+2028-04-27 jeu M
+2028-04-28 ven M
+2028-04-29 sam M
+2028-04-30 dim M
+2028-05-01 lun M  férié : Fête du Travail
+2028-05-02 mar M
+2028-05-03 mer M  échange M->P 18h (rend)
+2028-05-04 jeu P
+2028-05-05 ven P
+2028-05-06 sam P
+2028-05-07 dim P
+2028-05-08 lun P  férié : Victoire 1945
+2028-05-09 mar P
+2028-05-10 mer P  échange P->M 18h (rend)
+2028-05-11 jeu M
+2028-05-12 ven M
+2028-05-13 sam M
+2028-05-14 dim M
+2028-05-15 lun M
+2028-05-16 mar M
+2028-05-17 mer M  échange M->P 18h (rend)
+2028-05-18 jeu P
+2028-05-19 ven P
+2028-05-20 sam P
+2028-05-21 dim P
+2028-05-22 lun P
+2028-05-23 mar P
+2028-05-24 mer P  échange P->M 18h (rend)
+2028-05-25 jeu M  férié : Ascension
+2028-05-26 ven M
+2028-05-27 sam M
+2028-05-28 dim M
+2028-05-29 lun M
+2028-05-30 mar M
+2028-05-31 mer M  échange M->P 18h (rend)
+2028-06-01 jeu P
+2028-06-02 ven P
+2028-06-03 sam P
+2028-06-04 dim P
+2028-06-05 lun P  férié : Lundi de Pentecôte
+2028-06-06 mar P
+2028-06-07 mer P  échange P->M 18h (rend)
+2028-06-08 jeu M
+2028-06-09 ven M
+2028-06-10 sam M
+2028-06-11 dim M
+2028-06-12 lun M
+2028-06-13 mar M
+2028-06-14 mer M  échange M->P 18h (rend)
+2028-06-15 jeu P
+2028-06-16 ven P
+2028-06-17 sam P
+2028-06-18 dim P
+2028-06-19 lun P
+2028-06-20 mar P
+2028-06-21 mer P  échange P->M 18h (rend)
+2028-06-22 jeu M
+2028-06-23 ven M
+2028-06-24 sam M
+2028-06-25 dim M
+2028-06-26 lun M
+2028-06-27 mar M
+2028-06-28 mer M  échange M->P 18h (rend)
+2028-06-29 jeu P
+2028-06-30 ven P
+2028-07-01 sam P
+2028-07-02 dim P
+2028-07-03 lun P
+2028-07-04 mar P
+2028-07-05 mer P  échange P->M 18h (rend)
+2028-07-06 jeu M
+2028-07-07 ven M
+2028-07-08 sam M  échange M->P 18h (rend)
+2028-07-09 dim P
+2028-07-10 lun P
+2028-07-11 mar P
+2028-07-12 mer P
+2028-07-13 jeu P
+2028-07-14 ven P  férié : Fête nationale
+2028-07-15 sam P
+2028-07-16 dim P
+2028-07-17 lun P
+2028-07-18 mar P
+2028-07-19 mer P
+2028-07-20 jeu P
+2028-07-21 ven P
+2028-07-22 sam P  échange P->M 18h (rend)
+2028-07-23 dim M
+2028-07-24 lun M
+2028-07-25 mar M
+2028-07-26 mer M
+2028-07-27 jeu M
+2028-07-28 ven M
+2028-07-29 sam M
+2028-07-30 dim M
+2028-07-31 lun M
+2028-08-01 mar M
+2028-08-02 mer M
+2028-08-03 jeu M
+2028-08-04 ven M
+2028-08-05 sam M  échange M->P 18h (rend)
+2028-08-06 dim P
+2028-08-07 lun P
+2028-08-08 mar P
+2028-08-09 mer P
+2028-08-10 jeu P
+2028-08-11 ven P
+2028-08-12 sam P
+2028-08-13 dim P
+2028-08-14 lun P
+2028-08-15 mar P  férié : Assomption
+2028-08-16 mer P
+2028-08-17 jeu P
+2028-08-18 ven P
+2028-08-19 sam P  échange P->M 18h (rend)
+2028-08-20 dim M
+2028-08-21 lun M
+2028-08-22 mar M
+2028-08-23 mer M  échange M->P 18h (rend)
+2028-08-24 jeu P
+2028-08-25 ven P
+2028-08-26 sam P
+2028-08-27 dim P
+2028-08-28 lun P
+2028-08-29 mar P
+2028-08-30 mer P  échange P->M 18h (rend)
+2028-08-31 jeu M
+2028-09-01 ven M
+2028-09-02 sam M
+2028-09-03 dim M
+2028-09-04 lun M
+2028-09-05 mar M
+2028-09-06 mer M  échange M->P 18h (rend)
+2028-09-07 jeu P
+2028-09-08 ven P
+2028-09-09 sam P
+2028-09-10 dim P
+2028-09-11 lun P
+2028-09-12 mar P
+2028-09-13 mer P  échange P->M 18h (rend)
+2028-09-14 jeu M
+2028-09-15 ven M
+2028-09-16 sam M
+2028-09-17 dim M
+2028-09-18 lun M
+2028-09-19 mar M
+2028-09-20 mer M  échange M->P 18h (rend)
+2028-09-21 jeu P
+2028-09-22 ven P
+2028-09-23 sam P
+2028-09-24 dim P
+2028-09-25 lun P
+2028-09-26 mar P
+2028-09-27 mer P  échange P->M 18h (rend)
+2028-09-28 jeu M
+2028-09-29 ven M
+2028-09-30 sam M
+2028-10-01 dim M
+2028-10-02 lun M
+2028-10-03 mar M
+2028-10-04 mer M  échange M->P 18h (rend)
+2028-10-05 jeu P
+2028-10-06 ven P
+2028-10-07 sam P
+2028-10-08 dim P
+2028-10-09 lun P
+2028-10-10 mar P
+2028-10-11 mer P  échange P->M 18h (rend)
+2028-10-12 jeu M
+2028-10-13 ven M
+2028-10-14 sam M
+2028-10-15 dim M
+2028-10-16 lun M
+2028-10-17 mar M
+2028-10-18 mer M  échange M->P 18h (rend)
+2028-10-19 jeu P
+2028-10-20 ven P
+2028-10-21 sam P
+2028-10-22 dim P
+2028-10-23 lun P
+2028-10-24 mar P
+2028-10-25 mer P  échange P->M 18h (rend)
+2028-10-26 jeu M
+2028-10-27 ven M
+2028-10-28 sam M
+2028-10-29 dim M
+2028-10-30 lun M
+2028-10-31 mar M
+2028-11-01 mer M  férié : Toussaint
+2028-11-02 jeu M  échange M->P 18h (rend)
+2028-11-03 ven P
+2028-11-04 sam P
+2028-11-05 dim P
+2028-11-06 lun P
+2028-11-07 mar P
+2028-11-08 mer P  échange P->M 18h (rend)
+2028-11-09 jeu M
+2028-11-10 ven M
+2028-11-11 sam M  férié : Armistice
+2028-11-12 dim M
+2028-11-13 lun M
+2028-11-14 mar M
+2028-11-15 mer M  échange M->P 18h (rend)
+2028-11-16 jeu P
+2028-11-17 ven P
+2028-11-18 sam P
+2028-11-19 dim P
+2028-11-20 lun P
+2028-11-21 mar P
+2028-11-22 mer P  échange P->M 18h (rend)
+2028-11-23 jeu M
+2028-11-24 ven M
+2028-11-25 sam M
+2028-11-26 dim M
+2028-11-27 lun M
+2028-11-28 mar M
+2028-11-29 mer M  échange M->P 18h (rend)
+2028-11-30 jeu P
+2028-12-01 ven P
+2028-12-02 sam P
+2028-12-03 dim P
+2028-12-04 lun P
+2028-12-05 mar P
+2028-12-06 mer P  échange P->M 18h (rend)
+2028-12-07 jeu M
+2028-12-08 ven M
+2028-12-09 sam M
+2028-12-10 dim M
+2028-12-11 lun M
+2028-12-12 mar M
+2028-12-13 mer M  échange M->P 18h (rend)
+2028-12-14 jeu P
+2028-12-15 ven P
+2028-12-16 sam P
+2028-12-17 dim P
+2028-12-18 lun P
+2028-12-19 mar P
+2028-12-20 mer P  échange P->M 18h (rend)
+2028-12-21 jeu M
+2028-12-22 ven M
+2028-12-23 sam M
+2028-12-24 dim M
+2028-12-25 lun M  férié : Noël
+2028-12-26 mar M
+2028-12-27 mer M  échange M->P 18h (rend)
+2028-12-28 jeu P
+2028-12-29 ven P
+2028-12-30 sam P
+2028-12-31 dim P

@@ -220,7 +220,7 @@ fusion (mêmes jours que 2027 + 2028 calendaires) ; exemples chiffrés dans
 ## Tests / vérification
 
 Tests unitaires avec le lanceur intégré de node (`node:test`, aucune
-dépendance, pas de package.json) : **`node --test`** à la racine (≈ 1,5 s).
+dépendance, pas de package.json) : **`node --test`** à la racine (≈ 4 s).
 Lancés par GitHub Actions (`.github/workflows/tests.yml`) sur chaque PR vers
 `master` et chaque push sur `master`, avec node 18 et 22 ; le déploiement
 Pages (`pages.yml`) ne se fait que si les tests passent.
@@ -231,6 +231,7 @@ Pages (`pages.yml`) ne se fait que si les tests passent.
 | `tests/invariants.test.js` | propriétés vraies pour ~140 combinaisons de réglages × 2 ans : totaux, continuité des échanges, pas d'échange un férié, plus de période ≤ `fusionMax`, `courtes` exactes, blocs alternés, année scolaire = années calendaires |
 | `tests/donnees.test.js` | `lireCalendrierOfficiel` (API simulée), `chargerVacances`, `chargerFeries`, report sur fériés consécutifs. **Modifie l'état global** : fichier séparé (un processus par fichier) |
 | `tests/miroir.test.js` | relations entre réglages : inverser les réglages de partage inverse tout le résultat (jours, totaux, blocs, fusions, alertes, ICS) ; seul l'ordre des heures d'échange compte ; « rend » ↔ « reçoit » ne change que les jours d'échange ; changer de zone ne change rien loin des vacances |
+| `tests/references.test.js` | fichiers de référence `tests/references/*.txt` (+ un `.ics`) : planning complet de 8 configurations types, une ligne par jour (règles affichées, totaux, blocs, fusions, alertes, jours). Tout changement de résultat échoue et montre les lignes qui diffèrent |
 | `tests/ics.test.js` | `periodes` (partition de l'année), `icalendar` (CRLF, 75 octets, UID stables, échappement) |
 | `tests/impression.test.js` | `documentPDF` (ordre des mois, une ligne par jour, repère 0..1), `texteWinAnsi` |
 
@@ -239,14 +240,22 @@ Pages (`pages.yml`) ne se fait que si les tests passent.
   changer les valeurs de référence : les recalculer et vérifier l'écart.
 - Une évolution volontaire d'une règle doit faire échouer des tests : mettre
   à jour les valeurs attendues **et** `CONTRAINTES.md` dans le même commit.
+- **Fichiers de référence** : après un changement voulu (règle, texte de
+  `texteRegles`, `VACANCES` intégré), régénérer avec
+  `MAJ_REFERENCES=1 node --test tests/references.test.js`, puis **relire
+  `git diff tests/references`** : seuls les jours attendus doivent changer.
+  Ne jamais régénérer pour faire passer un test sans comprendre le diff.
+  Fins de ligne LF forcées par `.gitattributes`. Ajouter un cas = une ligne
+  dans `CAS` puis régénérer.
 - **Échange à 0h** : une période qui finit à minuit pile ne recouvre aucune
   minute de son jour compté. La recherche de la période à fusionner compte
   donc les bornes (recouvrement ≥ 0, la plus tôt à égalité) ; si aucune ne
   convient, la suite est ignorée et on passe à la suivante (jamais de `break`
   qui arrêterait toutes les fusions de l'année). Couvert par `miroir.test.js`
   (0h / 23h59) et `core.test.js`.
-- La marge de ±70 jours n'a aucun effet observable avec les données
-  actuelles (aucun test ne la couvre) : ne pas la réduire.
+- La marge de ±70 jours, et l'exclusion des suites tronquées de la marge dans
+  la fusion, n'ont aucun effet observable avec les données actuelles (aucun
+  test ne les couvre) : ne pas les retirer.
 
 Vérifications rapides :
 
