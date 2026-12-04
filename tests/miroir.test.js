@@ -84,11 +84,10 @@ test("heures : seul l'ordre des deux heures d'échange compte, pas leur valeur",
   memeOrdre([["8h", "19h30"], ["6h", "7h15"], ["1h", "23h"], ["13h", "13h01"]]);
 });
 
-// Bug connu : avec un échange à 0h, une période qui se termine à minuit pile ne
-// recouvre pas le jour qui lui est compté ; la fusion ne trouve pas d'échange à
-// supprimer et s'arrête (break) pour toute l'année. Ex. : zone A, hors dimanche,
-// vacances lundi 0h, fusion 2 -> 0 fusion et 5 périodes courtes au lieu de 5 fusions.
-test("heures : échange à minuit (0h)", { todo: "bug : la fusion s'arrête quand une période finit à 0h" }, () => {
+// Une période qui finit à 0h pile ne recouvre aucune minute du jour qui lui est
+// compté (« rend ») : la fusion doit quand même la trouver (bug corrigé, qui
+// arrêtait toutes les fusions de l'année).
+test("heures : échange à minuit (0h), même planning qu'à 1h / 23h", () => {
   memeOrdre([["0h", "23h59"]]);
 });
 

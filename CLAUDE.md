@@ -149,7 +149,8 @@ Ordre de chargement dans le HTML : `core.js`, `impression.js`, `jspdf.umd.min.js
 8. **Fusion** : tant qu'il existe une suite de ≤ `fusionMax` jours comptés
    chez un parent (hors première/dernière suite tronquées de la marge), la
    plus courte (puis la plus tôt) est rendue à l'autre parent en supprimant
-   les deux transitions qui encadrent la période qui la recouvre le plus ;
+   les deux transitions qui encadrent la période qui la recouvre le plus
+   (bornes comprises, pour les échanges à 0h) ;
    on recalcule. Ne compense pas l'écart.
 9. **Courtes** : après fusion, suites < `COURT_MIN` (3) jours → `court: true`.
 
@@ -233,10 +234,12 @@ dépendance, pas de package.json) : **`node --test`** à la racine (≈ 1,5 s).
   changer les valeurs de référence : les recalculer et vérifier l'écart.
 - Une évolution volontaire d'une règle doit faire échouer des tests : mettre
   à jour les valeurs attendues **et** `CONTRAINTES.md` dans le même commit.
-- **Bug connu** (test `todo` dans `miroir.test.js`) : avec un échange à 0h,
-  une période qui finit à minuit pile ne recouvre pas son jour compté ; la
-  fusion ne trouve pas d'échange à supprimer et s'arrête (`break`) pour toute
-  l'année. Quand il sera corrigé, retirer l'option `todo`.
+- **Échange à 0h** : une période qui finit à minuit pile ne recouvre aucune
+  minute de son jour compté. La recherche de la période à fusionner compte
+  donc les bornes (recouvrement ≥ 0, la plus tôt à égalité) ; si aucune ne
+  convient, la suite est ignorée et on passe à la suivante (jamais de `break`
+  qui arrêterait toutes les fusions de l'année). Couvert par `miroir.test.js`
+  (0h / 23h59) et `core.test.js`.
 - La marge de ±70 jours n'a aucun effet observable avec les données
   actuelles (aucun test ne la couvre) : ne pas la réduire.
 
